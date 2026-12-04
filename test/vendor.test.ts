@@ -156,6 +156,23 @@ describe("vendorReadme", () => {
 });
 
 describe("the vendor command", () => {
+  it("vendors the repository's ward/ byte for byte and prints each file written", async () => {
+    const consumer = await checkout("platform", "gate");
+    await mkdir(join(consumer, "server"));
+    const { stdout } = await run(process.execPath, [SCRIPT, "ward", "gate/server"], {
+      cwd: REPO,
+      env: { ...process.env, PROJECTS_DIR: projects },
+    });
+    const names = (await readdir(join(REPO, "ward"))).sort();
+    const copy = join(consumer, "server", "vendor", "ward");
+
+    expect(names).toHaveLength(6);
+    expect((await readdir(copy)).sort()).toEqual(names);
+    for (const name of names)
+      expect(await readFile(join(copy, name))).toEqual(await readFile(join(REPO, "ward", name)));
+    expect(stdout.trim().split("\n")).toEqual(names.map((name) => `wrote gate/server/vendor/ward/${name}`));
+  });
+
   it("exits 2 on a usage mistake and 1 on a library that doesn't exist", async () => {
     await expect(run(process.execPath, [SCRIPT, "example"], { cwd: REPO })).rejects.toMatchObject({ code: 2 });
     await expect(
