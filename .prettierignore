@@ -1,0 +1,6 @@
+*.md
+vendor/house-style/
+ward/
+package-lock.json
+dist/
+coverage/
