@@ -1,0 +1,44 @@
+{
+  "name": "@libraries/theme",
+  "version": "1.0.0",
+  "description": "The Light / Dark / System theme store, its React hooks, the boot script that sets the theme before the first paint, and a Vite plugin that puts the script in the page's head.",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "react": ">=18",
+    "vite": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.2.18",
+    "jsdom": "31.0.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "vite": "8.3.5"
+  },
+  "library": {
+    "entries": [
+      {
+        "entry": "src/index.ts",
+        "out": "theme",
+        "describe": "Browser bundle: the theme store, its React hooks and the boot script"
+      },
+      {
+        "entry": "src/vite.ts",
+        "out": "theme-vite",
+        "describe": "Vite plugin: puts the boot script in the page's head"
+      }
+    ],
+    "provides": [
+      "React 18 or newer",
+      "Vite 6 or newer, for theme-vite.js only"
+    ]
+  },
+  "license": "MIT"
+}

@@ -8,6 +8,7 @@ fetched from one place.
 
 | Library | Version | What it does | Contract |
 |---|---|---|---|
+| `theme` | 1.0.0 | The Light / Dark / System theme: a store with React hooks, the boot script, and a Vite plugin that puts the script in the page's head | [packages/theme/README.md](packages/theme/README.md) |
 | `ward` | 1.2.0 | Local accounts, sessions, lockout and Sign in with Ward: a Fastify server bundle and unstyled React hooks | [ward.md](ward.md) |
 
 ## Commands
