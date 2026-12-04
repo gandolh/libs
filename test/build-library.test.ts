@@ -79,6 +79,14 @@ describe("buildLibrary", () => {
     expect(existsSync(join(example, "dist"))).toBe(false);
   }, 60_000);
 
+  it("fails on a warning rollup gives while writing, such as an empty bundle", async () => {
+    await writeFile(join(example, "src", "server.ts"), "export type Row = { id: string };\n");
+    await expect(buildLibrary(example)).rejects.toThrow(
+      /example-server\.js, and a warning fails the build[\s\S]*EMPTY_BUNDLE/,
+    );
+    expect(existsSync(join(example, "dist"))).toBe(false);
+  }, 60_000);
+
   it("refuses a library field whose out names don't follow the package name", async () => {
     const file = join(example, "package.json");
     const manifest = await readFile(file, "utf8");

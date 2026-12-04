@@ -100,6 +100,14 @@ function typescriptSources() {
   };
 }
 
+function failOnWarnings({ file, warnings }) {
+  if (warnings.length === 0) return;
+  const lines = warnings.map((warning) => `  ${warning.code ?? "WARNING"}: ${warning.message}`);
+  throw new Error(
+    `rollup warned while building ${basename(file)}, and a warning fails the build:\n${lines.join("\n")}`,
+  );
+}
+
 async function open(options, file) {
   const warnings = [];
   const build = await rollup({
@@ -108,14 +116,7 @@ async function open(options, file) {
       warnings.push(warning);
     },
   });
-  if (warnings.length > 0) {
-    await build.close();
-    const lines = warnings.map((warning) => `  ${warning.code ?? "WARNING"}: ${warning.message}`);
-    throw new Error(
-      `rollup warned while building ${basename(file)}, and a warning fails the build:\n${lines.join("\n")}`,
-    );
-  }
-  return { build, file };
+  return { build, file, warnings };
 }
 
 export async function buildLibrary(packageDir) {
@@ -133,9 +134,15 @@ export async function buildLibrary(packageDir) {
       const input = join(packageDir, entry);
       const code = [typescriptSources(), nodeResolve({ preferBuiltins: true })];
       bundles.push(await open({ input, external, plugins: code }, join(dist, `${out}.js`)));
+      failOnWarnings(bundles.at(-1));
       bundles.push(await open({ input, external, plugins: [dts(dtsOptions)] }, join(dist, `${out}.d.ts`)));
+      failOnWarnings(bundles.at(-1));
     }
     for (const { build, file } of bundles) await build.write({ file, format: "es", banner, sourcemap: false });
+    bundles.forEach(failOnWarnings);
+  } catch (error) {
+    await rm(dist, { recursive: true, force: true });
+    throw error;
   } finally {
     await Promise.all(bundles.map(({ build }) => build.close()));
   }
