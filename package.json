@@ -20,6 +20,7 @@
     "check:fast": "npm run typecheck && node scripts/check-fast.mjs",
     "check:conventions": "knip && depcruise scripts test packages --cache node_modules/.cache/dependency-cruiser && node vendor/house-style/bin/check-base-ui.mjs && node vendor/house-style/bin/check-structure.mjs",
     "vendor": "node scripts/vendor.mjs",
+    "versions": "node scripts/versions.mjs",
     "house-style:sync": "node vendor/house-style/bin/sync.mjs"
   },
   "devDependencies": {
