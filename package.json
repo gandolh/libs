@@ -1,0 +1,32 @@
+{
+  "name": "libraries",
+  "private": true,
+  "description": "The estate's shared libraries as source, each built to a bundled ES module and vendored as a compiled copy into the repos that use it, with Ward's compiled copy beside them.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@rollup/plugin-node-resolve": "16.0.3",
+    "@types/node": "24.19.1",
+    "@vitest/eslint-plugin": "1.6.28",
+    "dependency-cruiser": "18.7.2",
+    "eslint": "10.9.1",
+    "eslint-plugin-better-tailwindcss": "4.10.0",
+    "eslint-plugin-import-x": "4.18.1",
+    "eslint-plugin-n": "18.5.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "knip": "6.44.2",
+    "prettier": "3.9.10",
+    "rollup": "4.64.5",
+    "rollup-plugin-dts": "6.5.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vitest": "4.1.12"
+  },
+  "license": "MIT"
+}
