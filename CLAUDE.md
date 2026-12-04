@@ -1,0 +1,48 @@
+# libraries
+
+The estate's shared libraries as source, one npm workspace each, built to bundled ES modules and vendored into apps
+as compiled copies; plus Ward's compiled copy in `ward/`. [README.md](README.md) has the commands, the vendoring and
+upgrade steps, and the `library` field.
+
+This repository has no corpus yet. Its briefs live in my-personal-skills' corpus with board tickets: run brief-board
+from the my-personal-skills checkout, and write the outcome, the log entry and the status line there.
+
+## Rules
+
+1. Edit a library's source here and nowhere else. Never edit a vendored copy, in any repo: fix the library, then
+   vendor it again. Review.
+2. Edit Ward only in wzd_auth (the `ward-auth` repository). Refresh `ward/` with Ward's own vendor script, as
+   [ward.md](ward.md) says, and never by hand. Review.
+3. Keep one workspace per library in `packages/<name>/`, each with its version, `CHANGELOG.md` and a `README.md` that
+   is its contract. Review.
+4. Bump the version and write a changelog entry with every change a consumer sees: a major when a consumer must
+   change code, a minor for an addition, a patch for a fix. Update the README table's version. Review.
+5. Ship server and browser code as separate bundles (separate `library.entries`). A browser bundle never imports
+   `node:`; a server bundle never imports React. Review.
+6. Follow the base-ui skill in a React library, and ship no class strings until a spike shows that each consumer's
+   Tailwind build sees class names inside `vendor/`: headless hooks, stores and functions only. Review.
+7. Add no remote, push, CI or package registry. Creating a remote is the owner's step. Review.
+8. Write English, and no comments (house-style rule 24). `npm run lint` and review.
+
+## Commands
+
+- `npm run check`: typecheck, lint, format check, conventions, tests. Run it once, after your last change, before
+  every hand-back. It keeps going after a failing step; read `node_modules/.cache/check/last.log` rather than running
+  it again.
+- While you work, `npm run check:fast` (the typecheck, then ESLint on the changed files) and the test files you
+  touched are enough: `npx vitest run test/vendor.test.ts`.
+- `npm run build`, `npm run vendor -- <library> <consumer>[/<folder>]`, `npm run versions [-- <library>]`.
+- `npm run house-style:sync -- <tag>` refreshes `vendor/house-style/`.
+
+## Places that mislead
+
+- `ward/` is a vendored copy outside `vendor/`. ESLint, Prettier, knip and the typecheck skip it by name.
+- `vendor/house-style/` is this repository's own copy of the harness; the `vendor` script writes into other repos.
+- One root `tsconfig.json` typechecks `test/` and every `packages/*/src`. A package's own `tsconfig.json` serves its
+  declaration build.
+- The tests copy `test/fixtures/packages/example/` into the system's temporary folder and build it there, so two test
+  files never share a `dist/`. The fixture stubs React's types through `paths` in its `tsconfig.json`.
+- The build transpiles `.ts` only, as Ward's does; a library with `.tsx` sources needs the transform extended first.
+- `scripts/conventions.json` names no root while `packages/` is empty: the checkers refuse a root that matches no
+  folder. The first library sets `"web": ["packages/*/src"]`.
+- `npm run <script> --workspaces` fails while `packages/` holds no workspace.

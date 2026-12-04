@@ -5,8 +5,8 @@ React hooks bundle, their types, Ward's `LICENSE` and Ward's `README.md`. This f
 because Ward's script refuses a folder that holds any other file.
 
 - **Version:** 1.2.0
-- **Source:** the `ward-auth` repository (the wzd_auth checkout), folder `shared-library/`. Ward's code is edited
-  there and only there; never edit `ward/`.
+- **Source:** the `ward-auth` repository (the wzd_auth checkout), folder `shared-library/`. Edit Ward's code there
+  and nowhere else, `ward/` included.
 - **Upgrade notes:** `shared-library/CHANGELOG.md` in the same repository.
 
 ## Refreshing `ward/`
