@@ -1,0 +1,27 @@
+{
+  "name": "@libraries/example",
+  "version": "1.2.3",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "library": {
+    "entries": [
+      {
+        "entry": "src/index.ts",
+        "out": "example",
+        "describe": "Browser bundle: a counter hook and a badge"
+      },
+      {
+        "entry": "src/server.ts",
+        "out": "example-server",
+        "describe": "Server bundle: where a data file lives"
+      }
+    ],
+    "provides": [
+      "React 18 or newer"
+    ]
+  },
+  "license": "MIT"
+}

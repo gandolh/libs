@@ -10,6 +10,7 @@
     "packages/*"
   ],
   "scripts": {
+    "build": "node scripts/build-library.mjs --all",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
