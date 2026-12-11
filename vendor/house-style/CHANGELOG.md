@@ -4,6 +4,29 @@ house-style's versions, newest first. Each section is the upgrade note for a
 repo moving to that version: what changed, and what to fix before syncing it.
 Tags are `house-style-v<version>`.
 
+## 1.7.0 (2026-12-11)
+
+No rule, pin, `houseStyle()` default or `tsconfig.base.json` flag changed. A dependency's install script now runs only
+when the repo approves it. The house's `.npmrc` gains `strict-allow-scripts=true`, and a repo adds the same line to its
+own: npm 11.19.1 then fails `npm ci` with `ESTRICTALLOWSCRIPTS` on any dependency with an install script that the root
+`package.json`'s `allowScripts` doesn't name, and skips the scripts of those it names `false`. The repo's own scripts
+(`prepare`, `pretest`, a root `postinstall`) still run. On Linux, three of the estate's packages need their script:
+`better-sqlite3` up to 12.x, `node-pty` and `electron`. The library's corpus page `wiki/install-scripts-2026-12.md`
+has the count and the reasons.
+
+To move a repo from 1.6.0:
+
+1. `npm run house-style:sync -- house-style-v1.7.0`.
+2. Add `strict-allow-scripts=true` to the `.npmrc` beside each `package-lock.json`: npm reads it from the folder of
+   the nearest `package.json` only, so a subfolder project needs its own line.
+3. `npm ci --ignore-scripts`, then `npm install-scripts ls`: the packages with an install script.
+4. `npm install-scripts approve <name>` for each one that needs its script (the house-style skill's adoption reference
+   lists them), then `npm install-scripts deny --all`. Both write `allowScripts` in the root `package.json`.
+5. `npm ci`, then `npm run check`. Commit `.npmrc` and `package.json` together.
+
+An approval is pinned to the version (`better-sqlite3@12.11.1`), so a bump fails the next `npm ci` until it is
+reviewed: install the new version with `--ignore-scripts`, run `npm install-scripts approve <name>`, then `npm ci`.
+
 ## 1.6.0 (2026-12-01)
 
 No rule, pin, `houseStyle()` default or `tsconfig.base.json` flag changed. The shipped files lose their comments under
