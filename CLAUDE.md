@@ -21,9 +21,12 @@ from the my-personal-skills checkout, and write the outcome, the log entry and t
    `node:`; a server bundle never imports React. Review.
 6. Follow the base-ui skill in a React library, and ship no class strings until a spike shows that each consumer's
    Tailwind build sees class names inside `vendor/`: headless hooks, stores and functions only. Review.
-7. Add no remote, push, CI or package registry. Creating a remote is the owner's step. Review.
+7. Add no CI, package registry or second remote. `origin` is the owner's GitHub repository; push only checked work.
+   Review.
 8. Write English, and no comments (house-style rule 24). The rule keeps a doc comment on a library's exported API,
    which consumers read in the `.d.ts`. Review.
+9. Keep personal data and machine details out: the repository is public. No real names (the GitHub handle aside),
+   email addresses, machine paths, host names, addresses or the domain, in files or in commit messages. Review.
 
 ## Commands
 

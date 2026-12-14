@@ -88,6 +88,6 @@ such as `react/jsx-runtime`) and `node:` modules stay imports. Any rollup warnin
   never imports React.
 - A React library follows the base-ui skill and ships no class strings until a spike shows that each consumer's
   Tailwind build sees class names inside `vendor/`.
-- No package registry and no CI. The repository has no remote yet.
+- No package registry and no CI. The repository is public on GitHub.
 
 MIT licensed; see [LICENSE](LICENSE).
