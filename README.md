@@ -21,7 +21,7 @@ npm run versions [-- <library>]   # every vendored copy in the checkouts, with i
 npm run check                     # typecheck, lint, format check, conventions, tests
 ```
 
-Node 24 or newer.
+Node 26 or newer.
 
 ## Vendoring a library
 

@@ -4,7 +4,8 @@
   "description": "The estate's shared libraries as source, each built to a bundled ES module and vendored as a compiled copy into the repos that use it, with Ward's compiled copy beside them.",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=26",
+    "npm": ">=11.21.3"
   },
   "workspaces": [
     "packages/*"
@@ -26,7 +27,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@rollup/plugin-node-resolve": "16.0.3",
-    "@types/node": "24.19.1",
+    "@types/node": "26.6.12",
     "@vitest/eslint-plugin": "1.6.28",
     "dependency-cruiser": "18.7.2",
     "eslint": "10.17.0",
