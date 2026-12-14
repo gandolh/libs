@@ -20,7 +20,7 @@ const isCheckout = (dir) => existsSync(join(dir, ".git"));
 export function findCheckout(name, root = projectsDir()) {
   const spots = [join(root, name)];
   for (const group of folders(root)) {
-    if (group !== name) spots.push(join(root, group, name));
+    if (group !== name && !group.startsWith(".")) spots.push(join(root, group, name));
   }
   const found = spots.filter(isCheckout);
   if (found.length === 0) {
