@@ -81,6 +81,7 @@ export interface PushRequestOptions {
 }
 export type SendNotification = (target: PushTarget, payload: string, options: PushRequestOptions) => Promise<unknown>;
 export type SendPush = (target: PushTarget, payload: string, ttlSeconds?: number) => Promise<void>;
+export type SendPushWithTtl = (target: PushTarget, payload: string, ttlSeconds: number) => Promise<void>;
 export interface WebPushSenderOptions {
   sendNotification: SendNotification;
   ttlSeconds: number;
@@ -94,6 +95,7 @@ export type PushOutcome =
 export const PUSH_TIMEOUT_MS = 10_000;
 export function webPushSender(vapid: VapidKeys, options: WebPushSenderOptions): SendPush;
 export function deliverPush(send: SendPush, target: PushTarget, payload: string, ttlSeconds?: number): Promise<PushOutcome>;
+export function deliverPush(send: SendPushWithTtl, target: PushTarget, payload: string, ttlSeconds: number): Promise<PushOutcome>;
 export function pushServiceOf(endpoint: string): string;
 ```
 
@@ -104,7 +106,8 @@ export function pushServiceOf(endpoint: string): string;
 - `deliverPush` never throws. It resolves `sent` when `send` resolves; `gone` when `send` rejects with a numeric
   `statusCode` of 404 or 410; otherwise `failed`, with the `statusCode` when it is a number and the reason
   (`error.message` for an `Error`, `String(error)` otherwise). It calls `send` with a third argument only when it was
-  given `ttlSeconds`. Forgetting the device, marking it delivered and the log lines stay in the app.
+  given `ttlSeconds`, so a `SendPushWithTtl`, whose TTL is not optional, is taken only with one. Forgetting the
+  device, marking it delivered and the log lines stay in the app.
 - `pushServiceOf` is the endpoint's host, or `unknown` for a string `URL.canParse` refuses.
 - `webpush.sendNotification` from `web-push` 3.6.7 with `@types/web-push` 3.6.4 is assignable to `SendNotification`.
 

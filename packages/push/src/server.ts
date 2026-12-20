@@ -28,6 +28,9 @@ export type SendNotification = (target: PushTarget, payload: string, options: Pu
 /** Sends one push. `ttlSeconds` overrides the sender's TTL for this send. */
 export type SendPush = (target: PushTarget, payload: string, ttlSeconds?: number) => Promise<void>;
 
+/** Sends one push with the TTL every send of the app names, as an app with a TTL per push writes it. */
+export type SendPushWithTtl = (target: PushTarget, payload: string, ttlSeconds: number) => Promise<void>;
+
 /** What a sender passes to every send, beside the VAPID keys. */
 export interface WebPushSenderOptions {
   sendNotification: SendNotification;
@@ -72,14 +75,26 @@ export function webPushSender(vapid: VapidKeys, options: WebPushSenderOptions): 
  * Sends one push and says how it ended. Never throws: a 404 or 410 from the push service is `gone`, any other error
  * `failed`. Forgetting the device and logging are the app's.
  */
-export async function deliverPush(
+export function deliverPush(
   send: SendPush,
+  target: PushTarget,
+  payload: string,
+  ttlSeconds?: number,
+): Promise<PushOutcome>;
+export function deliverPush(
+  send: SendPushWithTtl,
+  target: PushTarget,
+  payload: string,
+  ttlSeconds: number,
+): Promise<PushOutcome>;
+export async function deliverPush(
+  send: SendPush | SendPushWithTtl,
   target: PushTarget,
   payload: string,
   ttlSeconds?: number,
 ): Promise<PushOutcome> {
   try {
-    if (ttlSeconds === undefined) await send(target, payload);
+    if (ttlSeconds === undefined) await (send as SendPush)(target, payload);
     else await send(target, payload, ttlSeconds);
     return { kind: "sent" };
   } catch (error) {

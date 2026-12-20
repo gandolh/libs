@@ -12,4 +12,5 @@ module, re-export the browser names it exported and keep the app's own (its work
 registration at start), with `pushRegistration` calling the library's with the app's base (and `registerUrl` if the
 app registered a missing worker there). In the server, make `webPushSender` call the library's with web-push's
 `sendNotification`, the app's TTL and its urgency, and make the delivery act on `deliverPush`'s outcome: forget the
-device on `gone`, log on `failed`. The app keeps `web-push` as its own dependency.
+device on `gone`, log on `failed`. An app whose sends each name a TTL passes it as `deliverPush`'s fourth argument, and
+its own send type may keep the TTL required (`SendPushWithTtl`). The app keeps `web-push` as its own dependency.

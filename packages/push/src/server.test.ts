@@ -8,6 +8,7 @@ import {
   type PushTarget,
   type SendNotification,
   type SendPush,
+  type SendPushWithTtl,
 } from "./server.js";
 
 const TARGET: PushTarget = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: "p", auth: "a" } };
@@ -68,6 +69,12 @@ describe("deliverPush", () => {
     expect(send).toHaveBeenCalledWith(TARGET, "hello");
     await deliverPush(send, TARGET, "later", 120);
     expect(send).toHaveBeenLastCalledWith(TARGET, "later", 120);
+  });
+
+  it("takes a send that needs its TTL, when given the TTL", async () => {
+    const send = vi.fn<SendPushWithTtl>(async () => {});
+    expect(await deliverPush(send, TARGET, "tonight", 3600)).toEqual({ kind: "sent" });
+    expect(send).toHaveBeenCalledWith(TARGET, "tonight", 3600);
   });
 
   it("is gone on a 404 or a 410", async () => {
