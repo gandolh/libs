@@ -1,6 +1,6 @@
 {
   "name": "@libraries/theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The Light / Dark / System theme store, its React hooks, the boot script that sets the theme before the first paint, and a Vite plugin that puts the script in the page's head.",
   "private": true,
   "type": "module",

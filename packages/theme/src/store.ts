@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  COLOR_SCHEME_META,
   DARK_QUERY,
   isTheme,
   LEGACY_THEME_KEY,
@@ -59,8 +60,8 @@ function lightOnTheServer(): "light" {
 
 /**
  * Creates the app's theme store. In a browser it reads the saved choice at once (light on a first visit, or when
- * storage throws), sets `<html data-theme>` and the theme-color meta to match, and writes storage only for a
- * carry-over. With no `window` it reads light and touches nothing.
+ * storage throws), sets `<html data-theme>` and the theme-color and color-scheme metas to match, and writes storage
+ * only for a carry-over. With no `window` it reads light and touches nothing.
  */
 export function createThemeStore(options: ThemeOptions): ThemeStore {
   const settings = settingsFrom(options);
@@ -79,6 +80,9 @@ export function createThemeStore(options: ThemeOptions): ThemeStore {
 
   function apply(): void {
     document.documentElement.dataset.theme = current;
+    if (settings.colorSchemeMeta) {
+      document.querySelector(COLOR_SCHEME_META)?.setAttribute("content", current === "system" ? "light dark" : current);
+    }
     const colours = settings.themeColor;
     if (colours === null) return;
     const meta = document.querySelector(THEME_COLOR_META);

@@ -1,13 +1,21 @@
-import { DARK_QUERY, LEGACY_THEME_KEY, settingsFrom, THEME_COLOR_META, type ThemeOptions } from "./options.js";
+import {
+  COLOR_SCHEME_META,
+  DARK_QUERY,
+  LEGACY_THEME_KEY,
+  settingsFrom,
+  THEME_COLOR_META,
+  type ThemeOptions,
+} from "./options.js";
 
 const VALID = (name: string) => `${name} === "light" || ${name} === "dark" || ${name} === "system"`;
 
 /**
- * The inline script that sets `<html data-theme>` (and the theme-color meta, when asked) before the first paint.
+ * The inline script that sets `<html data-theme>` (and the theme-color and color-scheme metas, when asked) before the
+ * first paint.
  * Plain ES5, so it runs in any browser; it agrees with `createThemeStore` called with the same options.
  */
 export function themeBootScript(options: ThemeOptions): string {
-  const { key, themeColor, carryOverBareKey } = settingsFrom(options);
+  const { key, themeColor, carryOverBareKey, colorSchemeMeta } = settingsFrom(options);
   const ownKey = JSON.stringify(key);
   const lines = [
     "(function () {",
@@ -31,6 +39,12 @@ export function themeBootScript(options: ThemeOptions): string {
     "  }",
     "  document.documentElement.dataset.theme = theme;",
   );
+  if (colorSchemeMeta) {
+    lines.push(
+      `  var scheme = document.querySelector(${JSON.stringify(COLOR_SCHEME_META)});`,
+      '  if (scheme) scheme.setAttribute("content", theme === "system" ? "light dark" : theme);',
+    );
+  }
   if (themeColor !== null) {
     const query = JSON.stringify(DARK_QUERY);
     lines.push(

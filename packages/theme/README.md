@@ -23,6 +23,7 @@ export interface ThemeOptions {
   app: string;
   themeColor?: { light: string; dark: string };
   carryOverBareKey?: boolean;
+  colorSchemeMeta?: boolean;
 }
 export interface ThemeStore {
   getTheme(): Theme;
@@ -66,13 +67,18 @@ The store's methods are closures, so a consumer may destructure them.
   first `<meta name="theme-color">`'s `content` to the dark colour while the theme in force is dark and to the light
   one otherwise, and the store keeps it current while System follows a `prefers-color-scheme` change. The page needs
   that meta in its `<head>`. Without the option the tag is never touched.
+- `colorSchemeMeta` (default `false`, since 1.1.0): when true, the store and the boot script set the first
+  `<meta name="color-scheme">`'s `content` to `light dark` while the choice is System and to the choice (`light` or
+  `dark`) otherwise, on creation and on every pick. A system change doesn't touch it, since System's value doesn't
+  depend on the system. A page without that meta is skipped without an error. Without the option the tag is never
+  touched.
 
 ## The boot script
 
-`themeBootScript(options)` returns plain ES5 (no arrow functions, no `let`) wrapped in a function that runs at once:
-the app's key inserted with `JSON.stringify`, the carry-over only when asked, and the meta update only when
-`themeColor` is set. Run before the first paint, it leaves the same `data-theme`, meta and storage as
-`createThemeStore` with the same options.
+`themeBootScript(options)` returns plain ES5 (no arrow functions, no `let`) wrapped in a function that runs at once: the
+app's key inserted with `JSON.stringify`, the carry-over only when asked, the theme-color meta update only when
+`themeColor` is set, and the color-scheme meta update only when `colorSchemeMeta` is set. Run before the first paint, it
+leaves the same `data-theme`, metas and storage as `createThemeStore` with the same options.
 
 `themeBoot(options)` returns a Vite plugin named `libraries-theme-boot` whose `transformIndexHtml` adds
 `{ tag: "script", children: themeBootScript(options), injectTo: "head" }`. A blocking script anywhere in `<head>`
@@ -102,8 +108,7 @@ export default defineConfig({
 
 The store and the plugin take the same options. Delete the inline script from `index.html`.
 
-## Not covered by version 1
+## Not covered by the library
 
 An app that resolves System into `data-theme` (the skill's second form), keeps the theme in a store with other display
-settings, syncs it per profile, defaults to dark, or rewrites `<meta name="color-scheme">` keeps its own store for
-now.
+settings, syncs it per profile, or defaults to dark keeps its own store for now.
