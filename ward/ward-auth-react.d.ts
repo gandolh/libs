@@ -1,5 +1,7 @@
-// ward-auth 1.2.0 — built from https://github.com/gandolh/ward-auth (shared-library/).
+// ward-auth 1.3.0 — built from https://github.com/gandolh/ward-auth (shared-library/).
 // MIT licensed; see LICENSE beside this file. Do not edit a vendored copy: copy a newer build in.
+import { RefObject, FormEvent } from 'react';
+
 /** The user the server reports. Mirrors the server's `AuthUser`. */
 interface SessionUser {
     id: string;
@@ -353,5 +355,65 @@ declare function useWardSignOut(options?: HookOptions): ActionState & {
     signOut: () => Promise<boolean>;
 };
 
-export { configureAuth, createAuthClient, getAuthClient, useChangePassword, useLogin, useLogout, useRegister, useRenameUser, useSession, useSetLocalPassword, useWardLink, useWardResult, useWardSignIn, useWardSignOut, useWardUnlink };
-export type { ActionResult, AuthClient, AuthClientOptions, AuthError, AuthErrorCode, HookOptions, SessionInfo, SessionState, SessionUser, WardResult, WardStatus };
+/**
+ * The words a person reads for each error code, on the sign-in page and in
+ * account settings: one set for every app, with the app's own name in it.
+ * Each function stands alone, so an app can destructure the set and export
+ * the functions under their own names.
+ */
+interface AuthMessages {
+    /** How long to wait: "1 second", "59 seconds", then "2 minutes" from 90 seconds on. */
+    waitText(seconds: number): string;
+    /** A refused password sign-in (`useLogin().error`). */
+    loginMessage(error: AuthError): string;
+    /** A refused "Sign in with Ward" (`useWardSignIn().error`), `cancelled` included. */
+    wardSignInMessage(error: AuthError): string;
+    /** Why a signed-out session ended (`session.reason`), or `null` when there is nothing to say. */
+    sessionReasonMessage(reason: string | undefined): string | null;
+    /** A refused settings action: a rename, a password change, linking or unlinking Ward. */
+    accountMessage(error: AuthError): string;
+}
+/**
+ * The shared sign-in words for the app called `appName` (1.3.0). A code a
+ * function does not list gets that function's own fallback, so a code a
+ * later version adds still reads as something.
+ */
+declare function authMessages(appName: string): AuthMessages;
+
+interface SignInFormOptions {
+    /** A sign-in is running (`useLogin().pending`): a submit meanwhile does nothing. */
+    pending: boolean;
+    /** Sends the trimmed name and the password; true when signed in (`useLogin().login`). Without it nothing is sent. */
+    login?: (username: string, password: string) => Promise<boolean>;
+    /** Runs after `login` answers true, for instance to clear a Ward error (`useWardSignIn().reset`). */
+    onSignedIn?: () => void;
+}
+/**
+ * The sign-in form's state and its submit. It renders nothing: the app keeps
+ * its own markup, puts `usernameRef` and `passwordRef` on its two inputs and
+ * shows its own hint for the field `missing` names.
+ */
+interface SignInForm {
+    username: string;
+    password: string;
+    /** Also clears `missing` when it is `"username"`. */
+    setUsername(value: string): void;
+    /** Also clears `missing` when it is `"password"`. */
+    setPassword(value: string): void;
+    /** The first empty field at the last submit, or `null`. */
+    missing: "username" | "password" | null;
+    usernameRef: RefObject<HTMLInputElement | null>;
+    passwordRef: RefObject<HTMLInputElement | null>;
+    /**
+     * The form's `onSubmit`. It trims the name, then marks and focuses the
+     * first empty field and stops there. Otherwise it calls `login`; after a
+     * refusal it clears the password and focuses its field, and after a
+     * sign-in it calls `onSignedIn`.
+     */
+    submit(event: FormEvent): void;
+}
+/** The sign-in form's state and its submit (1.3.0). See `SignInForm`. */
+declare function useSignInForm({ pending, login, onSignedIn }: SignInFormOptions): SignInForm;
+
+export { authMessages, configureAuth, createAuthClient, getAuthClient, useChangePassword, useLogin, useLogout, useRegister, useRenameUser, useSession, useSetLocalPassword, useSignInForm, useWardLink, useWardResult, useWardSignIn, useWardSignOut, useWardUnlink };
+export type { ActionResult, AuthClient, AuthClientOptions, AuthError, AuthErrorCode, AuthMessages, HookOptions, SessionInfo, SessionState, SessionUser, SignInForm, SignInFormOptions, WardResult, WardStatus };
