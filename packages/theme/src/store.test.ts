@@ -48,7 +48,8 @@ beforeEach(() => {
   localStorage.clear();
   delete root.dataset["theme"];
   document.head.innerHTML =
-    '<meta name="theme-color" content="#000000" /><meta name="theme-color" content="#000000" media="print" />';
+    '<meta name="theme-color" content="#000000" /><meta name="theme-color" content="#000000" media="print" />' +
+    '<meta name="color-scheme" content="light" />';
   fakeSystem(false);
 });
 
@@ -214,6 +215,67 @@ describe("themeColor", () => {
     system.set(false);
     expect(meta()).toBe("#000000");
     expect(system.listeners.size).toBe(0);
+  });
+});
+
+describe("colorSchemeMeta", () => {
+  const scheme = () => document.querySelector('meta[name="color-scheme"]')?.getAttribute("content");
+
+  it("sets the color-scheme meta when the store is made, for each saved choice", () => {
+    for (const [stored, expected] of [
+      [{}, "light"],
+      [{ "demo.theme": "light" }, "light"],
+      [{ "demo.theme": "dark" }, "dark"],
+      [{ "demo.theme": "system" }, "light dark"],
+    ] as const) {
+      seed(stored);
+      document.head.innerHTML = '<meta name="color-scheme" content="only light" />';
+      createThemeStore({ app: "demo", colorSchemeMeta: true });
+      expect(scheme()).toBe(expected);
+    }
+  });
+
+  it("follows each pick: light, dark, and light dark for System", () => {
+    const store = createThemeStore({ app: "demo", colorSchemeMeta: true });
+    for (const [theme, expected] of [
+      ["dark", "dark"],
+      ["system", "light dark"],
+      ["light", "light"],
+    ] as const) {
+      store.setTheme(theme);
+      expect(scheme()).toBe(expected);
+    }
+  });
+
+  it("stays light dark under System when the system changes", () => {
+    for (const options of [
+      { app: "demo", colorSchemeMeta: true },
+      { app: "demo", colorSchemeMeta: true, themeColor: COLOURS },
+    ]) {
+      const system = fakeSystem(false);
+      const store = createThemeStore(options);
+      store.setTheme("system");
+      system.set(true);
+      expect(scheme()).toBe("light dark");
+      system.set(false);
+      expect(scheme()).toBe("light dark");
+    }
+  });
+
+  it("is never touched without the option", () => {
+    document.head.innerHTML = '<meta name="color-scheme" content="only light" />';
+    seed({ "demo.theme": "dark" });
+    const store = createThemeStore({ app: "demo", themeColor: COLOURS });
+    store.setTheme("system");
+    store.setTheme("light");
+    expect(scheme()).toBe("only light");
+  });
+
+  it("raises no error on a page without the meta", () => {
+    document.head.innerHTML = "";
+    const store = createThemeStore({ app: "demo", colorSchemeMeta: true });
+    expect(() => store.setTheme("dark")).not.toThrow();
+    expect(root.dataset["theme"]).toBe("dark");
   });
 });
 

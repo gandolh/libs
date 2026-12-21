@@ -1,0 +1,26 @@
+{
+  "name": "@libraries/push",
+  "version": "1.0.0",
+  "description": "Web Push for an app: whether the browser can take it, the subscription helpers and the worker wait in the browser, and the sender and one delivery's outcome on the server.",
+  "private": true,
+  "type": "module",
+  "library": {
+    "entries": [
+      {
+        "entry": "src/index.ts",
+        "out": "push",
+        "describe": "Browser bundle: Web Push support, the subscription helpers and the worker wait"
+      },
+      {
+        "entry": "src/server.ts",
+        "out": "push-server",
+        "describe": "Server bundle: the Web Push sender and one delivery's outcome"
+      }
+    ],
+    "provides": [
+      "A browser with service workers and the Push API, for push.js",
+      "web-push's sendNotification, passed in, for push-server.js"
+    ]
+  },
+  "license": "MIT"
+}

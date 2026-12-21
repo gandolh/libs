@@ -1,0 +1,69 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the boot script > is 1.0.0's script, byte for byte, for the options 1.0.0 had > plain 1`] = `
+"(function () {
+  var theme = "light";
+  try {
+    var stored = localStorage.getItem("demo.theme");
+    if (stored === "dark" || stored === "system") theme = stored;
+  } catch (error) {
+    theme = "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();"
+`;
+
+exports[`the boot script > is 1.0.0's script, byte for byte, for the options 1.0.0 had > with the carry-over 1`] = `
+"(function () {
+  var theme = "light";
+  try {
+    var stored = localStorage.getItem("demo.theme");
+    if (!(stored === "light" || stored === "dark" || stored === "system")) {
+      var legacy = localStorage.getItem("theme");
+      stored = legacy === "light" || legacy === "dark" || legacy === "system" ? legacy : null;
+      if (stored) localStorage.setItem("demo.theme", stored);
+    }
+    if (stored === "dark" || stored === "system") theme = stored;
+  } catch (error) {
+    theme = "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();"
+`;
+
+exports[`the boot script > is 1.0.0's script, byte for byte, for the options 1.0.0 had > with themeColor 1`] = `
+"(function () {
+  var theme = "light";
+  try {
+    var stored = localStorage.getItem("demo.theme");
+    if (stored === "dark" || stored === "system") theme = stored;
+  } catch (error) {
+    theme = "light";
+  }
+  document.documentElement.dataset.theme = theme;
+  var meta = document.querySelector("meta[name=\\"theme-color\\"]");
+  var dark = theme === "dark" || (theme === "system" && typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (meta) meta.setAttribute("content", dark ? "#111316" : "#eceef1");
+})();"
+`;
+
+exports[`the boot script > is 1.0.0's script, byte for byte, for the options 1.0.0 had > with themeColor and the carry-over 1`] = `
+"(function () {
+  var theme = "light";
+  try {
+    var stored = localStorage.getItem("demo.theme");
+    if (!(stored === "light" || stored === "dark" || stored === "system")) {
+      var legacy = localStorage.getItem("theme");
+      stored = legacy === "light" || legacy === "dark" || legacy === "system" ? legacy : null;
+      if (stored) localStorage.setItem("demo.theme", stored);
+    }
+    if (stored === "dark" || stored === "system") theme = stored;
+  } catch (error) {
+    theme = "light";
+  }
+  document.documentElement.dataset.theme = theme;
+  var meta = document.querySelector("meta[name=\\"theme-color\\"]");
+  var dark = theme === "dark" || (theme === "system" && typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (meta) meta.setAttribute("content", dark ? "#111316" : "#eceef1");
+})();"
+`;
