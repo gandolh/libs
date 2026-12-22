@@ -1,10 +1,10 @@
 # Ward's compiled copy
 
-`ward/` is Ward's compiled library, ward-auth 1.3.0, as Ward's own vendor script writes it: the server bundle, the
+`ward/` is Ward's compiled library, ward-auth 1.4.0, as Ward's own vendor script writes it: the server bundle, the
 React hooks bundle, their types, Ward's `LICENSE` and Ward's `README.md`. This file sits beside the folder, not in it,
 because Ward's script refuses a folder that holds any other file.
 
-- **Version:** 1.3.0
+- **Version:** 1.4.0
 - **Source:** the `ward-auth` repository (the wzd_auth checkout), folder `shared-library/`. Edit Ward's code there
   and nowhere else, `ward/` included.
 - **Upgrade notes:** `shared-library/CHANGELOG.md` in the same repository.
