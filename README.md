@@ -8,7 +8,7 @@ fetched from one place.
 
 | Library | Version | What it does | Contract |
 |---|---|---|---|
-| `push` | 1.0.0 | Web Push: whether the browser can take it, the subscription helpers and the worker wait, and on the server the sender and one delivery's outcome | [packages/push/README.md](packages/push/README.md) |
+| `push` | 1.1.0 | Web Push: whether the browser can take it, turning it on and off, the subscription helpers and the worker wait, and on the server the sender and one delivery's outcome | [packages/push/README.md](packages/push/README.md) |
 | `theme` | 1.1.0 | The Light / Dark / System theme: a store with React hooks, the boot script, and a Vite plugin that puts the script in the page's head | [packages/theme/README.md](packages/theme/README.md) |
 | `ward` | 1.3.0 | Local accounts, sessions, lockout and Sign in with Ward: a Fastify server bundle and unstyled React hooks | [ward.md](ward.md) |
 

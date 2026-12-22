@@ -2,10 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   base64UrlToBytes,
+  disablePush,
+  enablePush,
+  forgetPush,
   isIos,
   pushRegistration,
   pushSupport,
   readEnvironment,
+  readPushState,
   sameKey,
   subscribeWith,
   subscriptionBody,
@@ -247,5 +251,408 @@ describe("pushRegistration", () => {
     const result = pushRegistration("/app/", { waitMs: 100 });
     await vi.advanceTimersByTimeAsync(100);
     expect(await result).toBeNull();
+  });
+});
+
+describe("turning push on and off", () => {
+  const SCOPE = "https://apps.example/app/";
+  const KEY = { text: "AQID", bytes: [1, 2, 3] };
+  const OLD_KEY = [9, 9, 9];
+  const never = () => new Promise<never>(() => {});
+
+  interface FakeSubscription {
+    endpoint: string;
+    options: { applicationServerKey: ArrayBuffer };
+    toJSON(): PushSubscriptionJSON;
+    unsubscribe(): Promise<boolean>;
+  }
+
+  class FakeWorker {
+    active: object | null = {};
+    subscription: FakeSubscription | null = null;
+    keys: Record<string, string> = { p256dh: "p", auth: "a" };
+    unsubscribeFails: Error | null = null;
+    scope: string;
+    #made = 0;
+
+    constructor(scope: string) {
+      this.scope = scope;
+    }
+
+    subscribedWith(key: number[]): this {
+      this.#made += 1;
+      const endpoint = `https://push.example/${this.#made}`;
+      this.subscription = {
+        endpoint,
+        options: { applicationServerKey: new Uint8Array(key).buffer },
+        toJSON: () => ({ endpoint, keys: this.keys }),
+        unsubscribe: async () => {
+          if (this.unsubscribeFails) throw this.unsubscribeFails;
+          this.subscription = null;
+          return true;
+        },
+      };
+      return this;
+    }
+
+    get subscribedKey(): number[] | null {
+      return this.subscription && [...new Uint8Array(this.subscription.options.applicationServerKey)];
+    }
+
+    readonly pushManager = {
+      getSubscription: async () => this.subscription,
+      subscribe: async (options: { applicationServerKey: Uint8Array }) => {
+        if (this.active === null) throw new DOMException("no active worker", "AbortError");
+        return this.subscribedWith([...options.applicationServerKey]).subscription;
+      },
+    };
+  }
+
+  interface FakeBrowser {
+    permission?: NotificationPermission;
+    answer?: NotificationPermission;
+    worker?: FakeWorker;
+    installs?: FakeWorker;
+    push?: boolean;
+  }
+
+  function stubBrowser({ permission = "granted", answer, worker, installs, push = true }: FakeBrowser) {
+    const browser = { asked: 0, worker };
+    let becomeReady: (worker: FakeWorker) => void = () => {};
+    const ready = new Promise<FakeWorker>((resolve) => (becomeReady = resolve));
+    if (worker?.active) becomeReady(worker);
+    const notification = {
+      permission,
+      requestPermission: async () => {
+        browser.asked += 1;
+        if (answer !== undefined) notification.permission = answer;
+        return notification.permission;
+      },
+    };
+    vi.stubGlobal("location", { href: `${SCOPE}settings` });
+    vi.stubGlobal("Notification", notification);
+    vi.stubGlobal("window", {
+      matchMedia: () => ({ matches: false }),
+      ...(push ? { PushManager: class {}, Notification: notification } : {}),
+    });
+    vi.stubGlobal("navigator", {
+      userAgent: CHROME.userAgent,
+      platform: CHROME.platform,
+      maxTouchPoints: 0,
+      serviceWorker: {
+        ready,
+        getRegistration: async () => browser.worker,
+        register: async (url: string, { scope }: { scope: string }) => {
+          if (url !== "/app/sw.js" || scope !== "/app/" || installs === undefined) throw new TypeError("bad script");
+          browser.worker = installs;
+          becomeReady(installs);
+          return installs;
+        },
+      },
+    });
+    return browser;
+  }
+
+  function fakeServer(known: string[] = []) {
+    const server = { known: new Set(known), calls: [] as string[] };
+    const app = {
+      scope: "/app/",
+      key: async () => {
+        server.calls.push("key");
+        return KEY.text;
+      },
+      save: async ({ endpoint }: { endpoint: string }): Promise<unknown> => {
+        server.calls.push("save");
+        return server.known.add(endpoint);
+      },
+      delete: async (endpoint: string): Promise<unknown> => {
+        server.calls.push("delete");
+        return server.known.delete(endpoint);
+      },
+    };
+    return { server, app };
+  }
+
+  async function isSettled(promise: Promise<unknown>): Promise<boolean> {
+    let settled = false;
+    const mark = () => (settled = true);
+    promise.then(mark, mark);
+    await vi.advanceTimersByTimeAsync(0);
+    return settled;
+  }
+
+  describe("readPushState", () => {
+    it("says why push can't work here, without a call to the server", async () => {
+      stubBrowser({ push: false });
+      const { server, app } = fakeServer();
+      expect(await readPushState(app)).toBe("unsupported");
+      expect(server.calls).toEqual([]);
+    });
+
+    it("rejects with the app's own error when the server gives no key, blocked or not", async () => {
+      const noKey = new Error("not_found");
+      const { app } = fakeServer();
+      stubBrowser({ permission: "denied" });
+      await expect(readPushState({ ...app, key: () => Promise.reject(noKey) })).rejects.toBe(noKey);
+      stubBrowser({ worker: new FakeWorker(SCOPE) });
+      await expect(readPushState({ ...app, key: () => Promise.reject(noKey) })).rejects.toBe(noKey);
+    });
+
+    it("is blocked when notifications are denied", async () => {
+      stubBrowser({ permission: "denied", worker: new FakeWorker(SCOPE).subscribedWith(KEY.bytes) });
+      expect(await readPushState(fakeServer().app)).toBe("blocked");
+    });
+
+    it("is off at once with no worker, rather than unsupported", async () => {
+      stubBrowser({});
+      expect(await readPushState(fakeServer().app)).toBe("off");
+    });
+
+    it("is off without a subscription, without permission, or with one made with another key", async () => {
+      const { server, app } = fakeServer();
+      stubBrowser({ worker: new FakeWorker(SCOPE) });
+      expect(await readPushState(app)).toBe("off");
+      stubBrowser({ permission: "default", worker: new FakeWorker(SCOPE).subscribedWith(KEY.bytes) });
+      expect(await readPushState(app)).toBe("off");
+      stubBrowser({ worker: new FakeWorker(SCOPE).subscribedWith(OLD_KEY) });
+      expect(await readPushState(app)).toBe("off");
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("is off when the only subscription belongs to a wider scope, another app's", async () => {
+      stubBrowser({ worker: new FakeWorker("https://apps.example/").subscribedWith(KEY.bytes) });
+      const { server, app } = fakeServer();
+      expect(await readPushState(app)).toBe("off");
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("is on, and the server that had forgotten the subscription has it again", async () => {
+      stubBrowser({ worker: new FakeWorker(SCOPE).subscribedWith(KEY.bytes) });
+      const { server, app } = fakeServer();
+      expect(await readPushState(app)).toBe("on");
+      expect([...server.known]).toEqual(["https://push.example/1"]);
+    });
+
+    it("is on-unsaved, still subscribed, when the save fails", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const { app } = fakeServer();
+      expect(await readPushState({ ...app, save: () => Promise.reject(new Error("down")) })).toBe("on-unsaved");
+      expect(worker.subscription).not.toBeNull();
+    });
+
+    it("is on-unsaved when the save has no answer within four seconds", async () => {
+      vi.useFakeTimers();
+      stubBrowser({ worker: new FakeWorker(SCOPE).subscribedWith(KEY.bytes) });
+      const state = readPushState({ ...fakeServer().app, save: never });
+      await vi.advanceTimersByTimeAsync(3999);
+      expect(await isSettled(state)).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await state).toBe("on-unsaved");
+    });
+  });
+
+  describe("enablePush", () => {
+    it("asks within the tap, then subscribes and saves", async () => {
+      const worker = new FakeWorker(SCOPE);
+      const browser = stubBrowser({ permission: "default", answer: "granted", worker });
+      const { server, app } = fakeServer();
+      const result = enablePush(app);
+      expect(browser.asked).toBe(1);
+      expect(server.calls).toEqual([]);
+      expect(await result).toBe("on");
+      expect(worker.subscribedKey).toEqual([1, 2, 3]);
+      expect([...server.known]).toEqual(["https://push.example/1"]);
+    });
+
+    it("doesn't ask again when permission is granted", async () => {
+      const browser = stubBrowser({ worker: new FakeWorker(SCOPE) });
+      expect(await enablePush(fakeServer().app)).toBe("on");
+      expect(browser.asked).toBe(0);
+    });
+
+    it("is blocked or dismissed by the person's answer, and subscribes nothing", async () => {
+      const worker = new FakeWorker(SCOPE);
+      const { server, app } = fakeServer();
+      stubBrowser({ permission: "default", answer: "denied", worker });
+      expect(await enablePush(app)).toBe("blocked");
+      stubBrowser({ permission: "default", answer: "default", worker });
+      expect(await enablePush(app)).toBe("dismissed");
+      expect(worker.subscription).toBeNull();
+      expect(server.calls).toEqual([]);
+    });
+
+    it("replaces a subscription made with a key the server no longer has", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(OLD_KEY);
+      stubBrowser({ worker });
+      const { server, app } = fakeServer();
+      expect(await enablePush(app)).toBe("on");
+      expect(worker.subscribedKey).toEqual([1, 2, 3]);
+      expect([...server.known]).toEqual(["https://push.example/2"]);
+    });
+
+    it("is no-worker when none is active within four seconds", async () => {
+      vi.useFakeTimers();
+      stubBrowser({});
+      const { server, app } = fakeServer();
+      const result = enablePush(app);
+      await vi.advanceTimersByTimeAsync(3999);
+      expect(await isSettled(result)).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await result).toBe("no-worker");
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("is no-worker, and subscribes nothing, when the only worker is a wider scope's", async () => {
+      const other = new FakeWorker("https://apps.example/");
+      stubBrowser({ worker: other });
+      expect(await enablePush(fakeServer().app)).toBe("no-worker");
+      expect(other.subscription).toBeNull();
+    });
+
+    it("registers registerUrl first when the scope has no worker", async () => {
+      const installs = new FakeWorker(SCOPE);
+      stubBrowser({ installs });
+      expect(await enablePush({ ...fakeServer().app, registerUrl: "/app/sw.js" })).toBe("on");
+      expect(installs.subscription).not.toBeNull();
+    });
+
+    it("unsubscribes again and throws the save's own error when the save fails", async () => {
+      const worker = new FakeWorker(SCOPE);
+      stubBrowser({ worker });
+      const down = new Error("down");
+      await expect(enablePush({ ...fakeServer().app, save: () => Promise.reject(down) })).rejects.toBe(down);
+      expect(worker.subscription).toBeNull();
+      worker.unsubscribeFails = new Error("push service unreachable");
+      await expect(enablePush({ ...fakeServer().app, save: () => Promise.reject(down) })).rejects.toBe(down);
+    });
+
+    it("throws and stays unsubscribed when the subscription has no keys", async () => {
+      const worker = new FakeWorker(SCOPE);
+      worker.keys = {};
+      stubBrowser({ worker });
+      const { server, app } = fakeServer();
+      await expect(enablePush(app)).rejects.toThrow("The browser's subscription has no keys.");
+      expect(worker.subscription).toBeNull();
+      expect([...server.known]).toEqual([]);
+    });
+  });
+
+  describe("disablePush", () => {
+    it("has unsubscribed the browser by the time it tells the server", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const { server, app } = fakeServer(["https://push.example/1"]);
+      let subscribedAtDelete: boolean | undefined;
+      await disablePush({
+        ...app,
+        delete: (endpoint) => {
+          subscribedAtDelete = worker.subscription !== null;
+          return app.delete(endpoint);
+        },
+      });
+      expect(subscribedAtDelete).toBe(false);
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("turns off without an active worker", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      worker.active = null;
+      stubBrowser({ worker });
+      await disablePush(fakeServer().app);
+      expect(worker.subscription).toBeNull();
+    });
+
+    it("turns off when the server fails", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      await disablePush({ ...fakeServer().app, delete: () => Promise.reject(new Error("down")) });
+      expect(worker.subscription).toBeNull();
+    });
+
+    it("waits at most two seconds for the server", async () => {
+      vi.useFakeTimers();
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const off = disablePush({ ...fakeServer().app, delete: never });
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(await isSettled(off)).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await isSettled(off)).toBe(true);
+      expect(worker.subscription).toBeNull();
+    });
+
+    it("rejects, and leaves the server as it was, when the browser can't unsubscribe", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      worker.unsubscribeFails = new Error("push service unreachable");
+      stubBrowser({ worker });
+      const { server, app } = fakeServer(["https://push.example/1"]);
+      await expect(disablePush(app)).rejects.toBe(worker.unsubscribeFails);
+      expect([...server.known]).toEqual(["https://push.example/1"]);
+    });
+
+    it("leaves the subscription of a wider scope alone, as forgetPush does", async () => {
+      const other = new FakeWorker("https://apps.example/").subscribedWith(KEY.bytes);
+      stubBrowser({ worker: other });
+      const { server, app } = fakeServer(["https://push.example/1"]);
+      await disablePush(app);
+      await forgetPush(app);
+      expect(other.subscription).not.toBeNull();
+      expect([...server.known]).toEqual(["https://push.example/1"]);
+    });
+  });
+
+  describe("forgetPush", () => {
+    it("ends the subscription in the browser and on the server", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const { server, app } = fakeServer(["https://push.example/1"]);
+      await forgetPush(app);
+      expect(worker.subscription).toBeNull();
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("takes two seconds at most when the server never answers, and the browser is unsubscribed", async () => {
+      vi.useFakeTimers();
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const done = forgetPush({ ...fakeServer().app, delete: never });
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await isSettled(done)).toBe(true);
+      expect(worker.subscription).toBeNull();
+    });
+
+    it("takes two seconds at most when the browser never answers", async () => {
+      vi.useFakeTimers();
+      stubBrowser({});
+      vi.stubGlobal("navigator", { serviceWorker: { getRegistration: never } });
+      const done = forgetPush(fakeServer().app);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await isSettled(done)).toBe(true);
+    });
+
+    it("tells the server even when the browser can't unsubscribe, and doesn't throw", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      worker.unsubscribeFails = new Error("push service unreachable");
+      stubBrowser({ worker });
+      const { server, app } = fakeServer(["https://push.example/1"]);
+      await expect(forgetPush(app)).resolves.toBeUndefined();
+      expect([...server.known]).toEqual([]);
+    });
+
+    it("unsubscribes the browser when the server fails, and doesn't throw", async () => {
+      const worker = new FakeWorker(SCOPE).subscribedWith(KEY.bytes);
+      stubBrowser({ worker });
+      const failing = { ...fakeServer().app, delete: () => Promise.reject(new Error("down")) };
+      await expect(forgetPush(failing)).resolves.toBeUndefined();
+      expect(worker.subscription).toBeNull();
+    });
+
+    it("does nothing in a browser without service workers", async () => {
+      vi.stubGlobal("navigator", {});
+      const { server, app } = fakeServer();
+      await expect(forgetPush(app)).resolves.toBeUndefined();
+      expect(server.calls).toEqual([]);
+    });
   });
 });
