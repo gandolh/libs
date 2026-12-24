@@ -175,6 +175,10 @@ export function pushServiceOf(endpoint: string): string;
   `vapid`'s three fields only (a config object with more fields passes none of them on), `TTL` the send's
   `ttlSeconds` or else the option's, `urgency`, and `timeout` (`timeoutMs`, default `PUSH_TIMEOUT_MS`). A rejection
   passes through unchanged, its `statusCode` included.
+- `timeoutMs` covers the whole send, the push service's answer included. A send that has not ended by then rejects
+  with `Error("the push service gave no whole answer in <n> ms")`, which has no `statusCode`, so `deliverPush` answers
+  `failed`. web-push takes the same number as its idle timeout, which closes a silent connection. A connection that
+  goes on sending stays open behind the finished send, because web-push offers no way to stop it.
 - `deliverPush` never throws. It resolves `sent` when `send` resolves; `gone` when `send` rejects with a numeric
   `statusCode` of 404 or 410; otherwise `failed`, with the `statusCode` when it is a number and the reason
   (`error.message` for an `Error`, `String(error)` otherwise). It calls `send` with a third argument only when it was

@@ -37,7 +37,7 @@ export interface WebPushSenderOptions {
   /** How long a push service keeps a push for a device that is off, unless a send says otherwise. */
   ttlSeconds: number;
   urgency: PushUrgency;
-  /** How long one request to the push service may take. `PUSH_TIMEOUT_MS` by default. */
+  /** How long a whole send may take, the push service's answer included. `PUSH_TIMEOUT_MS` by default. */
   timeoutMs?: number;
 }
 
@@ -47,7 +47,7 @@ export type PushOutcome =
   | { kind: "gone"; statusCode: number }
   | { kind: "failed"; statusCode: number | undefined; reason: string };
 
-/** How long one request to the push service may take, in milliseconds. */
+/** How long a whole send may take, the push service's answer included, in milliseconds. */
 export const PUSH_TIMEOUT_MS = 10_000;
 
 const GONE: ReadonlySet<number> = new Set([404, 410]);
@@ -57,17 +57,29 @@ function statusOf(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
-/** A `SendPush` that calls `sendNotification` with the VAPID keys, the TTL, the urgency and the timeout. */
+/**
+ * A `SendPush` that calls `sendNotification` with the VAPID keys, the TTL, the urgency and the timeout. A send that has
+ * not ended after the timeout rejects.
+ */
 export function webPushSender(vapid: VapidKeys, options: WebPushSenderOptions): SendPush {
   const vapidDetails: VapidKeys = { subject: vapid.subject, publicKey: vapid.publicKey, privateKey: vapid.privateKey };
   const timeout = options.timeoutMs ?? PUSH_TIMEOUT_MS;
   return async (target, payload, ttlSeconds) => {
-    await options.sendNotification(target, payload, {
-      vapidDetails,
-      TTL: ttlSeconds ?? options.ttlSeconds,
-      urgency: options.urgency,
-      timeout,
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => reject(new Error(`the push service gave no whole answer in ${timeout} ms`)), timeout);
     });
+    try {
+      const request = options.sendNotification(target, payload, {
+        vapidDetails,
+        TTL: ttlSeconds ?? options.ttlSeconds,
+        urgency: options.urgency,
+        timeout,
+      });
+      await Promise.race([request, limit]);
+    } finally {
+      clearTimeout(timer);
+    }
   };
 }
 

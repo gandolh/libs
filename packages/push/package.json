@@ -1,6 +1,6 @@
 {
   "name": "@libraries/push",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Web Push for an app: whether the browser can take it, turning it on and off, the subscription helpers and the worker wait in the browser, and the sender and one delivery's outcome on the server.",
   "private": true,
   "type": "module",

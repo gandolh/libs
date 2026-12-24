@@ -1,5 +1,10 @@
 # push changelog
 
+## 1.1.1 (2026-12-24)
+
+The time limit of `webPushSender` (`timeoutMs`, `PUSH_TIMEOUT_MS` by default) covers the whole send, the push
+service's answer included. A send that has not ended by then rejects. No app changes its code.
+
 ## 1.1.0 (2026-12-22)
 
 Four new functions in `push.js` hold the flow that almanac, satchel and orangery each wrote: `readPushState`,

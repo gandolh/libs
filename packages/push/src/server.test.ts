@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   deliverPush,
   PUSH_TIMEOUT_MS,
   pushServiceOf,
   webPushSender,
+  type PushOutcome,
   type PushTarget,
   type SendNotification,
   type SendPush,
@@ -59,6 +60,59 @@ describe("webPushSender", () => {
       urgency: "high",
     });
     await expect(send(TARGET, "x")).rejects.toBe(error);
+  });
+});
+
+describe("webPushSender's time limit", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const silent: SendNotification = () => new Promise<never>(() => {});
+
+  it("rejects a send that has not ended when the limit is reached, and no sooner", async () => {
+    const send = webPushSender(VAPID, { sendNotification: silent, ttlSeconds: 60, urgency: "high", timeoutMs: 5000 });
+    let failure: unknown = "pending";
+    send(TARGET, "x").catch((error: unknown) => {
+      failure = error;
+    });
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(failure).toBe("pending");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(failure).toEqual(new Error("the push service gave no whole answer in 5000 ms"));
+  });
+
+  it("makes deliverPush say failed, with the reason and no status, after the default limit", async () => {
+    const send = webPushSender(VAPID, { sendNotification: silent, ttlSeconds: 60, urgency: "high" });
+    let outcome: PushOutcome | undefined;
+    void deliverPush(send, TARGET, "x").then((result) => {
+      outcome = result;
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(outcome).toEqual({
+      kind: "failed",
+      statusCode: undefined,
+      reason: "the push service gave no whole answer in 10000 ms",
+    });
+  });
+
+  it("leaves no timer behind a send that resolves", async () => {
+    await webPushSender(VAPID, { sendNotification: async () => ({}), ttlSeconds: 60, urgency: "high" })(TARGET, "x");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("leaves no timer behind a send that rejects, and passes the rejection through", async () => {
+    const error = rejection(500);
+    const send = webPushSender(VAPID, {
+      sendNotification: async () => Promise.reject(error),
+      ttlSeconds: 60,
+      urgency: "high",
+    });
+    await expect(send(TARGET, "x")).rejects.toBe(error);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 
