@@ -119,9 +119,8 @@ async function open(options, file) {
   return { build, file, warnings };
 }
 
-export async function buildLibrary(packageDir) {
+export async function buildLibrary(packageDir, dist = join(packageDir, "dist")) {
   const library = await readLibrary(packageDir);
-  const dist = join(packageDir, "dist");
   await rm(dist, { recursive: true, force: true });
 
   const banner = bannerFor(library);

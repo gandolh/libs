@@ -70,6 +70,19 @@ describe("buildLibrary", () => {
     }
   });
 
+  it("builds into the folder it is given, and leaves dist as it was", async () => {
+    const before = await readdir(join(example, "dist"));
+    await writeFile(join(example, "dist", "kept.txt"), "an earlier build");
+    const out = join(scratch, "elsewhere");
+    const { files } = await buildLibrary(example, out);
+
+    expect(files).toEqual(
+      ["example.js", "example.d.ts", "example-server.js", "example-server.d.ts"].map((name) => join(out, name)),
+    );
+    expect(await readFile(join(out, "example.js"), "utf8")).toBe(await read("example.js"));
+    expect((await readdir(join(example, "dist"))).sort()).toEqual([...before, "kept.txt"].sort());
+  }, 60_000);
+
   it("fails on any rollup warning and leaves no build behind", async () => {
     await writeFile(
       join(example, "src", "server.ts"),

@@ -34,16 +34,24 @@ npm run vendor -- ward wicket/server
 in `scripts/checkouts.mjs`), directly or one group folder down, and stops if it finds none or two. `<folder>` is a
 folder inside that checkout, and it must exist.
 
-The script builds the library, then writes the copy into `<folder>/vendor/<library>/`: each bundle and its `.d.ts`,
-`LICENSE` and a generated `README.md`. It refuses a target that holds any other file, so a copy never mixes with app
-code. `ward` is copied from `ward/` as it is, Ward's own README included. The script prints each file it writes and
-commits nothing. The consumer commits `vendor/<library>/` in its own repository and imports the bundles by relative
-path.
+The script builds the library into a temporary folder, then writes the copy into `<folder>/vendor/<library>/`: each
+bundle and its `.d.ts`, `LICENSE` and a generated `README.md`. A build that fails leaves the app's folder as it was. The
+script refuses a target that holds any other file, so a copy never mixes with app code. It prints each file it writes,
+which is none when the copy is this build already, and commits nothing. The consumer commits `vendor/<library>/` in its
+own repository and imports the bundles by relative path.
+
+A copy's code is the code of the version it says. When the copy's README names the version being vendored and one of
+its bundles differs from the new build, the script writes nothing, exits 1 and names the files. Either somebody edited
+the copy, or the library changed without a new version. Give the library a new version, or delete the copy's folder and
+vendor again; git then shows what that changed.
+
+`ward` is copied from `ward/` as it is, Ward's own README included, and without that comparison.
 
 ## Upgrading a consumer
 
 1. A change to a library bumps its version (a major when a consumer must change code) and writes its `CHANGELOG.md`
-   entry: what changed, and what a consumer does about it.
+   entry: what changed, and what a consumer does about it. `npm run check` fails when the version in `package.json`, at
+   the top of the changelog and in the table above are not the same.
 2. Each consumer moves in its own change. Run the vendor script, read the changelog entries between the version in its
    copy's README and the new one, adapt, run the consumer's checks, commit `vendor/<library>/` with the adaptation,
    and ship it with the consumer's deploy.
@@ -51,7 +59,8 @@ path.
    the first line of each `vendor/<x>/README.md` and filters on the folder name. Ward's copies sit in `vendor/ward/`,
    while their heading says `ward-auth`.
 
-A consumer never edits its copy. A fix goes into the library here, then out by the vendor script.
+A consumer never edits its copy. A fix goes into the library here, then out by the vendor script. `versions` doesn't
+show an edited copy. The vendor script does, the next time it vendors that version over it.
 
 ## Adding a library
 
