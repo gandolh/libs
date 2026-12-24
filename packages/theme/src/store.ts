@@ -19,7 +19,7 @@ export interface ThemeStore {
   getTheme(): Theme;
   /** Applies a theme to `<html data-theme>`, keeps it under `<app>.theme`, and tells every subscriber. */
   setTheme(theme: Theme): void;
-  /** Calls the listener after every `setTheme`; returns the function that stops it. */
+  /** Calls the listener after every `setTheme` and every pick in another tab; returns the function that stops it. */
   subscribe(listener: () => void): () => void;
   /** The theme the user picked, re-rendering when it changes. */
   useTheme(): Theme;
@@ -61,7 +61,8 @@ function lightOnTheServer(): "light" {
 /**
  * Creates the app's theme store. In a browser it reads the saved choice at once (light on a first visit, or when
  * storage throws), sets `<html data-theme>` and the theme-color and color-scheme metas to match, and writes storage
- * only for a carry-over. With no `window` it reads light and touches nothing.
+ * only for a carry-over. From then on it follows a pick made in another tab of the app. With no `window` it reads light
+ * and touches nothing.
  */
 export function createThemeStore(options: ThemeOptions): ThemeStore {
   const settings = settingsFrom(options);
@@ -96,6 +97,15 @@ export function createThemeStore(options: ThemeOptions): ThemeStore {
     for (const listener of listeners) listener();
   }
 
+  function followOtherTabs({ key }: StorageEvent): void {
+    if (key !== null && key !== settings.key) return;
+    const theme = saved({ ...settings, carryOverBareKey: false });
+    if (theme === current) return;
+    current = theme;
+    apply();
+    for (const listener of listeners) listener();
+  }
+
   function subscribe(listener: () => void): () => void {
     listeners.add(listener);
     return () => {
@@ -123,6 +133,7 @@ export function createThemeStore(options: ThemeOptions): ThemeStore {
   if (browser) {
     apply();
     if (settings.themeColor !== null) system?.addEventListener("change", apply);
+    if (typeof window.addEventListener === "function") window.addEventListener("storage", followOtherTabs);
   }
 
   return { getTheme, setTheme, subscribe, useTheme, useResolvedTheme };

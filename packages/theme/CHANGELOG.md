@@ -1,5 +1,15 @@
 # theme changelog
 
+## 1.2.0 (2026-12-24)
+
+A theme picked in one tab shows in the app's other open tabs without a reload. The store listens to the window's
+`storage` event for its own key, and for the storage being cleared, which reads as light. It then sets `data-theme` and
+the metas the app asked for, and calls every subscriber, so `useTheme` and `useResolvedTheme` render again. It writes
+nothing in answer. The boot script is the same.
+
+No app changes its code: vendor the library with the app's next web change. A test that stubs `window` with an object
+that has no `addEventListener` keeps passing.
+
 ## 1.1.0 (2026-12-20)
 
 A new option, `colorSchemeMeta` (off by default). When it is on, the store and the boot script set the first

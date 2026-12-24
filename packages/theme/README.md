@@ -51,6 +51,8 @@ The store's methods are closures, so a consumer may destructure them.
   meta, when asked) to match, which repeats what the boot script did. It writes storage only for a carry-over. With no
   `window` (a test or server import) it reads light and touches nothing.
 - `setTheme` sets the attribute, writes `<app>.theme`, and calls every subscriber.
+- A pick in one tab shows in the app's other open tabs at once: the attribute, the metas and every subscriber, with
+  nothing written in answer (since 1.2.0).
 - `useTheme()` returns the choice. `useResolvedTheme()` returns `dark` for Dark, or for System while
   `prefers-color-scheme: dark` matches, and re-renders on either change: for code that must know the theme in force,
   such as a canvas or a map style. Where `matchMedia` is missing, System resolves to light.

@@ -43,6 +43,20 @@ function seed(stored: Record<string, string>): string[] {
 }
 
 const meta = (index = 0) => document.querySelectorAll('meta[name="theme-color"]')[index]?.getAttribute("content");
+const scheme = () => document.querySelector('meta[name="color-scheme"]')?.getAttribute("content");
+
+function otherTab(key: string | null, newValue: string | null) {
+  if (key === null) localStorage.clear();
+  else if (newValue === null) localStorage.removeItem(key);
+  else setItem.call(localStorage, key, newValue);
+  window.dispatchEvent(new StorageEvent("storage", { key, newValue, storageArea: localStorage }));
+}
+
+function forgetStores() {
+  for (const [type, listener] of vi.mocked(window.addEventListener).mock.calls) {
+    if (type === "storage") window.removeEventListener(type, listener);
+  }
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -50,13 +64,15 @@ beforeEach(() => {
   document.head.innerHTML =
     '<meta name="theme-color" content="#000000" /><meta name="theme-color" content="#000000" media="print" />' +
     '<meta name="color-scheme" content="light" />';
+  vi.spyOn(window, "addEventListener");
   fakeSystem(false);
 });
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  forgetStores();
+  vi.restoreAllMocks();
 });
 
 describe("a new store", () => {
@@ -219,8 +235,6 @@ describe("themeColor", () => {
 });
 
 describe("colorSchemeMeta", () => {
-  const scheme = () => document.querySelector('meta[name="color-scheme"]')?.getAttribute("content");
-
   it("sets the color-scheme meta when the store is made, for each saved choice", () => {
     for (const [stored, expected] of [
       [{}, "light"],
@@ -276,6 +290,120 @@ describe("colorSchemeMeta", () => {
     const store = createThemeStore({ app: "demo", colorSchemeMeta: true });
     expect(() => store.setTheme("dark")).not.toThrow();
     expect(root.dataset["theme"]).toBe("dark");
+  });
+});
+
+describe("another tab", () => {
+  const ALL = { app: "demo", themeColor: COLOURS, colorSchemeMeta: true, carryOverBareKey: true };
+
+  function open(stored: Record<string, string>) {
+    const writes = seed(stored);
+    const store = createThemeStore(ALL);
+    const heard: Theme[] = [];
+    store.subscribe(() => heard.push(store.getTheme()));
+    const shown = () => ({ theme: root.dataset["theme"], meta: meta(), scheme: scheme() });
+    return { store, heard, writes, shown };
+  }
+
+  it("follows each pick made there: the attribute, both metas and the subscribers, with nothing written", () => {
+    const { store, heard, writes, shown } = open({});
+    otherTab("demo.theme", "dark");
+    expect(store.getTheme()).toBe("dark");
+    expect(shown()).toEqual({ theme: "dark", meta: COLOURS.dark, scheme: "dark" });
+    otherTab("demo.theme", "system");
+    expect(store.getTheme()).toBe("system");
+    expect(shown()).toEqual({ theme: "system", meta: COLOURS.light, scheme: "light dark" });
+    otherTab("demo.theme", "light");
+    expect(store.getTheme()).toBe("light");
+    expect(shown()).toEqual({ theme: "light", meta: COLOURS.light, scheme: "light" });
+    expect(heard).toEqual(["dark", "system", "light"]);
+    expect(writes).toEqual([]);
+  });
+
+  it("reads an unknown value as light and leaves it stored", () => {
+    const { heard, writes, shown } = open({ "demo.theme": "dark" });
+    otherTab("demo.theme", "purple");
+    expect(shown()).toEqual({ theme: "light", meta: COLOURS.light, scheme: "light" });
+    expect(heard).toEqual(["light"]);
+    expect(writes).toEqual([]);
+    expect(localStorage.getItem("demo.theme")).toBe("purple");
+  });
+
+  it("reads a removed choice as light, with no carry-over from the bare key", () => {
+    const { heard, writes, shown } = open({ "demo.theme": "dark", theme: "dark" });
+    otherTab("demo.theme", null);
+    expect(shown()).toEqual({ theme: "light", meta: COLOURS.light, scheme: "light" });
+    expect(heard).toEqual(["light"]);
+    expect(writes).toEqual([]);
+    expect(localStorage.getItem("demo.theme")).toBeNull();
+  });
+
+  it("goes back to light when the storage is cleared", () => {
+    const { heard, writes, shown } = open({ "demo.theme": "dark" });
+    otherTab(null, null);
+    expect(shown()).toEqual({ theme: "light", meta: COLOURS.light, scheme: "light" });
+    expect(heard).toEqual(["light"]);
+    expect(writes).toEqual([]);
+  });
+
+  it("ignores the bare key and another app's key", () => {
+    const { heard, writes, shown } = open({ "demo.theme": "dark" });
+    otherTab("theme", "light");
+    otherTab("other.theme", "system");
+    expect(shown()).toEqual({ theme: "dark", meta: COLOURS.dark, scheme: "dark" });
+    expect(heard).toEqual([]);
+    expect(writes).toEqual([]);
+  });
+
+  it("keeps a pick that storage refused when another key changes", () => {
+    seed({});
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("full");
+    });
+    const store = createThemeStore({ app: "demo" });
+    store.setTheme("dark");
+    otherTab("theme", "light");
+    otherTab("other.theme", "light");
+    expect(store.getTheme()).toBe("dark");
+    expect(root.dataset["theme"]).toBe("dark");
+  });
+
+  it("keeps its choice when a frame of the same tab clears the session storage", () => {
+    const { store, heard } = open({ "demo.theme": "dark" });
+    window.dispatchEvent(new StorageEvent("storage", { key: null, storageArea: sessionStorage }));
+    expect(store.getTheme()).toBe("dark");
+    expect(heard).toEqual([]);
+  });
+
+  it("does nothing for the value it already shows", () => {
+    const { heard, writes } = open({});
+    otherTab("demo.theme", "light");
+    expect(heard).toEqual([]);
+    otherTab("demo.theme", "dark");
+    otherTab("demo.theme", "dark");
+    expect(heard).toEqual(["dark"]);
+    expect(writes).toEqual([]);
+  });
+
+  it("re-renders both hooks", () => {
+    fakeSystem(true);
+    const { store } = open({});
+    const { result } = renderHook(() => [store.useTheme(), store.useResolvedTheme()]);
+    expect(result.current).toEqual(["light", "light"]);
+    act(() => otherTab("demo.theme", "system"));
+    expect(result.current).toEqual(["system", "dark"]);
+    act(() => otherTab("demo.theme", "light"));
+    expect(result.current).toEqual(["light", "light"]);
+  });
+
+  it("isn't followed where window has no addEventListener, and a pick still applies", () => {
+    seed({ "demo.theme": "dark" });
+    vi.stubGlobal("window", {});
+    const store = createThemeStore(ALL);
+    expect(store.getTheme()).toBe("dark");
+    store.setTheme("light");
+    expect(root.dataset["theme"]).toBe("light");
+    expect(localStorage.getItem("demo.theme")).toBe("light");
   });
 });
 
