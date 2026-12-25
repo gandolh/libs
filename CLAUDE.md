@@ -1,8 +1,8 @@
 # libraries
 
 The estate's shared libraries as source, one npm workspace each, built to bundled ES modules and vendored into apps
-as compiled copies; plus Ward's compiled copy in `ward/`. [README.md](README.md) has the commands, the vendoring and
-upgrade steps, and the `library` field.
+as compiled copies; plus Ward's compiled copy in `ward/`. [README.md](README.md) has the commands,
+and [docs/vendoring.md](docs/vendoring.md) the vendoring and upgrade steps and the `library` field.
 
 This repository has no corpus yet. Its briefs live in my-personal-skills' corpus with board tickets: run brief-board
 from the my-personal-skills checkout, and write the outcome, the log entry and the status line there.
