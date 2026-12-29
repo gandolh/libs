@@ -13,7 +13,7 @@ export const { setTheme, useTheme } = createThemeStore({ app: "lantern" });
 |---|---|---|---|
 | `push` | 1.1.1 | Web Push: can this browser take it, turning it on and off, and the sender on the server | [packages/push](packages/push/README.md) |
 | `theme` | 1.2.0 | Light, Dark or System, with React hooks and a Vite plugin that sets it before the first paint | [packages/theme](packages/theme/README.md) |
-| `ward` | 1.4.0 | Accounts, sessions, lockout and Sign in with Ward, for a Fastify server and a React page | [ward.md](ward.md) |
+| `ward` | 1.5.0 | Accounts, sessions, lockout and Sign in with Ward, for a Fastify server and a React page | [ward.md](ward.md) |
 
 **Status:** Personal project, used by its owner's live apps. Each library's `CHANGELOG.md` says what changed and what an
 app has to do about it.
