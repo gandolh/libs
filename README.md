@@ -34,8 +34,8 @@ its owner decides to. Nobody edits a copy: a fix goes into the source here and t
 `ward` is the exception. Its source is in [ward-auth](https://github.com/gandolh/ward-auth), and this repository holds
 only its compiled copy, so every library can be fetched from one place.
 
-It's made for these apps. The libraries expect React 18 or newer, or Fastify, and one way of keeping house, so copy an
-idea from them rather than depend on them.
+It's made for these apps. `theme` and `ward` expect React 18 or newer, or Fastify, and every library expects one way of
+keeping house, so copy an idea from them rather than depend on them.
 
 ## Use it
 
