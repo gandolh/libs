@@ -100,4 +100,17 @@ export const REVIEWER: Look = {
     ]),
     glove: GLOVE,
   },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 220],
+        ["work2", 220],
+        ["work1", 220],
+        ["work2", 220],
+        ["stand", 1000],
+        ["work3", 850],
+      ],
+    },
+  ],
 };

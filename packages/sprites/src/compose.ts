@@ -53,7 +53,7 @@ export function characterFrames(
       layers.push({ grid, at: [from[0] + at[0], from[1] + at[1]] });
     };
     if (look.skirt && !pose.low) put(look.skirt, pose.head);
-    layers.push({ grid: look.head[pose.facing], at: pose.head });
+    layers.push({ grid: look.head[pose.facing] ?? look.head.toward, at: pose.head });
     put(look.hat[pose.facing] ?? look.hat.toward, pose.head);
     if (pose.hand && !empty) {
       const thing = look.hand?.[pose.hand.item];

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sprites __VERSION__: every scene</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: Canvas;
+        border-bottom: 1px solid GrayText;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.125rem;
+      }
+      header p {
+        flex: 1 1 20rem;
+        margin: 0;
+      }
+      button {
+        min-width: 6rem;
+        min-height: 2.75rem;
+        font: inherit;
+      }
+      main {
+        padding: 0 1rem 2rem;
+      }
+      section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      h2 {
+        flex: 0 0 100%;
+        margin: 1.5rem 0 0;
+        font-size: 1.125rem;
+      }
+      figure {
+        margin: 0;
+      }
+      figure div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        padding: 6px;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>sprites __VERSION__: every scene</h1>
+      <p>
+        By day, then by night, at 3 and at 6 pixels to an art pixel. A scene that brings no rest of its own is followed
+        by one second of standing.
+      </p>
+      <button type="button">Pause</button>
+    </header>
+    <main></main>
+    <script type="module">
+      const { palette, characters, scales, times } = __DATA__;
+      const button = document.querySelector("button");
+      const players = [];
+
+      function paint(canvas, grid, scale, time) {
+        const context = canvas.getContext("2d");
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        grid.forEach((row, y) => {
+          [...row].forEach((key, x) => {
+            if (key === ".") return;
+            context.fillStyle = palette[key][time];
+            context.fillRect(x * scale, y * scale, scale, scale);
+          });
+        });
+      }
+
+      for (const { name, scenes } of characters) {
+        const section = document.createElement("section");
+        section.append(Object.assign(document.createElement("h2"), { textContent: name }));
+        for (const scene of scenes) {
+          const figure = document.createElement("figure");
+          figure.append(Object.assign(document.createElement("figcaption"), { textContent: scene.name }));
+          const width = Math.max(...scene.steps.map(({ grid }) => grid[0].length));
+          for (const time of times) {
+            const floor = document.createElement("div");
+            floor.style.background = palette.f[time];
+            for (const scale of scales) {
+              const canvas = Object.assign(document.createElement("canvas"), {
+                width: width * scale,
+                height: 32 * scale,
+              });
+              canvas.setAttribute("role", "img");
+              canvas.setAttribute("aria-label", `${name}, ${scene.name}, by ${time}, ${scale} pixels to an art pixel`);
+              floor.append(canvas);
+              players.push({ canvas, scale, time, steps: scene.steps, shown: -1 });
+            }
+            figure.append(floor);
+          }
+          section.append(figure);
+        }
+        document.querySelector("main").append(section);
+      }
+
+      let elapsed = 0;
+      let before = 0;
+      let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function show() {
+        for (const player of players) {
+          let left = elapsed % player.steps.reduce((sum, { ms }) => sum + ms, 0);
+          const step = player.steps.findIndex(({ ms }) => (left -= ms) < 0);
+          if (step === player.shown) continue;
+          player.shown = step;
+          paint(player.canvas, player.steps[step].grid, player.scale, player.time);
+        }
+      }
+
+      function tick(now) {
+        if (!playing) return;
+        elapsed += now - before;
+        before = now;
+        show();
+        requestAnimationFrame(tick);
+      }
+
+      function start() {
+        before = performance.now();
+        requestAnimationFrame(tick);
+      }
+
+      button.textContent = playing ? "Pause" : "Play";
+      button.addEventListener("click", () => {
+        playing = !playing;
+        button.textContent = playing ? "Pause" : "Play";
+        if (playing) start();
+      });
+      show();
+      if (playing) start();
+    </script>
+  </body>
+</html>

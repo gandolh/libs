@@ -138,4 +138,14 @@ export const DIRECTOR: Look = {
     { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "halfOpen", at: [8, 15] } },
   ],
   hand: { open: PLAN_OPEN, halfOpen: PLAN_HALF_OPEN },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["stand", 1200],
+        ["work2", 450],
+      ],
+    },
+  ],
 };

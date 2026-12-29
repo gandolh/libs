@@ -105,4 +105,14 @@ export const DOCUMENTER: Look = {
       { grid: PENCIL_AT_WORK, at: [11, 1] },
     ]),
   },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 850],
+        ["work2", 850],
+        ["stand", 1000],
+      ],
+    },
+  ],
 };

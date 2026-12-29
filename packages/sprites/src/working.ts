@@ -16,11 +16,11 @@ const TRUNK = `
   .trim()
   .split("\n");
 
-const NEAR_HANGS: Placement = {
+export const NEAR_HANGS: Placement = {
   grid: [".K44.", "K444.", "K005K", "KAABK", "KAABK", "K99K.", ".KK.."],
   at: [9, 15],
 };
-const NEAR_HOLDS: Placement = {
+export const NEAR_HOLDS: Placement = {
   grid: [".K44.....", "K444.....", "K005K....", "KAABKKK..", "KBAAAAAK.", ".KBBBBBK.", "..KKKKK.."],
   at: [9, 15],
 };
@@ -50,7 +50,7 @@ const FAR_BENT: Placement = { grid: ["444K.", "4445K", "4555K", "2KKK."], at: [1
 
 const LEGS_AT = 22;
 
-function bodyWith(...arms: readonly Placement[]): Grid {
+export function bodyWith(...arms: readonly Placement[]): Grid {
   const legs = STAND.slice(LEGS_AT);
   return stack(32, 32, [{ grid: TRUNK, at: [0, 14] }, { grid: legs, at: [0, LEGS_AT] }, ...arms]);
 }
@@ -73,6 +73,21 @@ export const PENCIL_AT_WORK = `
 .K9999K...
 KK9999K...
 K.KKKK....
+`
+  .trim()
+  .split("\n");
+
+export const HAND_AT_CHIN = `
+.........KKKK.
+........K9999K
+.K44....K999AK
+K444.....KAABK
+K4445....KAABK
+K0005KKKKK000K
+KAAAAAAA99K44K
+KBAAAAAA999K5K
+.KBBBBBB99KKK.
+..KKKKKKKK....
 `
   .trim()
   .split("\n");
