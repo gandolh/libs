@@ -7217,10 +7217,11 @@ async function seedUsers(accounts, users) {
  *
  * A session ends in the store: its row is deleted, and the token in the
  * browser then opens nothing. The answer that ends it empties no cookie: the
- * server knows which session it ended, not which cookie the browser holds.
- * The next sign-in writes over the cookie, and otherwise the browser drops it
- * when its `Max-Age` is over. Only the Ward flow cookie is emptied
- * (`clearedCookie`): it belongs to one round trip.
+ * server knows which session it ended, not which cookie the browser holds. It
+ * renews none either, also when the session was due for a renewal. The next
+ * sign-in writes over the cookie, and otherwise the browser drops it when its
+ * `Max-Age` is over. Only the Ward flow cookie is emptied (`clearedCookie`):
+ * it belongs to one round trip.
  *
  * ## One value per name, or the library acts on none
  *
@@ -11306,6 +11307,14 @@ function registerWardRoutes(routes, context) {
         reply.header("set-cookie", context.sessionCookie(token, session.expiresAt));
         return session.idHash;
     }
+    /** For an answer that has ended its session: takes the guard's renewal off it. Any other cookie on it stays. */
+    function dropSessionCookie(reply) {
+        const cookies = [reply.getHeader("set-cookie") ?? []].flat().map(String);
+        const others = cookies.filter((cookie) => !cookie.startsWith(`${context.cookieName}=`));
+        reply.removeHeader("set-cookie");
+        if (others.length > 0)
+            reply.header("set-cookie", others);
+    }
     async function currentSession(request) {
         const token = readCookie(request.headers.cookie, context.cookieName);
         if (token === undefined)
@@ -11480,7 +11489,10 @@ function registerWardRoutes(routes, context) {
                 }
                 throw error;
             }
-            return reply.code(200).send({ signedOut: auth.session.origin === "ward" });
+            const signedOut = auth.session.origin === "ward";
+            if (signedOut)
+                dropSessionCookie(reply);
+            return reply.code(200).send({ signedOut });
         }
         finally {
             attempt.release();
@@ -11548,6 +11560,7 @@ function registerWardRoutes(routes, context) {
             }
         }
         await accounts.endSessionByIdHash(auth.session.idHash);
+        dropSessionCookie(reply);
         reply.header("cache-control", "no-store");
         return reply.code(200).send({ url });
     });
