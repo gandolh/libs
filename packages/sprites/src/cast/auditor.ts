@@ -95,4 +95,16 @@ export const AUDITOR: Look = {
       { grid: PENCIL_AT_WORK, at: [6, 3] },
     ]),
   },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 300],
+        ["work2", 240],
+        ["work1", 300],
+        ["stand", 1000],
+        ["work3", 520],
+      ],
+    },
+  ],
 };

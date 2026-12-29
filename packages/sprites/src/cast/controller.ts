@@ -92,4 +92,17 @@ export const CONTROLLER: Look = {
   carries: { grid: THING, at: [-9, -9] },
   work: HAMMERING,
   hand: { raised: BATON_UP, struck: BATON_DOWN },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 420],
+        ["work2", 420],
+        ["work1", 420],
+        ["work2", 420],
+        ["work1", 420],
+        ["stand", 900],
+      ],
+    },
+  ],
 };

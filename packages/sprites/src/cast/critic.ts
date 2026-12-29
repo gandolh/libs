@@ -53,6 +53,23 @@ KttK.KKKKKKKK
   .trim()
   .split("\n");
 
+const HAT_UP = `
+.............
+.............
+.............
+.............
+.KtK.KKK.KKK.
+KttKKCKCKCKCK
+KtTKKCCCKCCCK
+KttK.KCCKKCCK
+.KtK..KK..KK.
+..K..........
+.............
+...KmmmmmmK..
+`
+  .trim()
+  .split("\n");
+
 const THING = `
 ..KKKKK.....
 .KTTTTTK....
@@ -113,6 +130,7 @@ export const CRITIC: Look = {
     toward: { grid: HAT_TOWARD, at: [0, 0] },
     away: { grid: HAT_AWAY, at: [0, 0] },
     down: { grid: HAT_ASLEEP, at: [0, 0] },
+    up: { grid: HAT_UP, at: [0, 0] },
   },
   carries: { grid: THING, at: [-9, -9] },
   work: [
@@ -120,4 +138,14 @@ export const CRITIC: Look = {
     { name: "work2", grid: BENDS_CLOSER, facing: "toward", head: [11, 5], hand: { item: "glass", at: [20, 7] } },
   ],
   hand: { eye: EYE_IN_GLASS, glass: GLASS },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 900],
+        ["work2", 800],
+        ["stand", 1000],
+      ],
+    },
+  ],
 };

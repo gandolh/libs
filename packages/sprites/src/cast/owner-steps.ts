@@ -103,4 +103,14 @@ export const OWNER_STEPS: Look = {
     { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "pulled", at: [5, 14] } },
   ],
   hand: { list: LIST_HIGH, pulled: LIST_LOW },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 950],
+        ["work2", 950],
+        ["stand", 900],
+      ],
+    },
+  ],
 };

@@ -66,4 +66,16 @@ export const BUILDER: Look = {
   },
   work: HAMMERING,
   hand: { raised: HAMMER_RAISED, struck: HAMMER_STRUCK },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 380],
+        ["work2", 180],
+        ["work1", 320],
+        ["work2", 180],
+        ["stand", 800],
+      ],
+    },
+  ],
 };

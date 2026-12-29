@@ -96,4 +96,15 @@ export const CAPTURER: Look = {
     },
   ],
   hand: { camera: CAMERA_UP },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["work2", 130],
+        ["work1", 500],
+        ["stand", 2900],
+      ],
+    },
+  ],
 };

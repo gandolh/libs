@@ -1,17 +1,17 @@
 # sprites
 
-Pixel people for the estate's screens: a shared body in 15 poses, 15 characters laid over it, one palette by day and by
-night, the functions that make a frame of them, and the checks on the art. The library ships grids of text and no
-image, and it imports nothing. The consumer brings the way to the screen.
+Pixel people for the estate's screens: a shared body in 15 poses, 16 characters laid over it, the small scenes that each
+of them plays, one palette by day and by night, the functions that make a frame of them, and the checks on the art. The
+library ships grids of text and no image, and it imports nothing. The consumer brings the way to the screen.
 
 ## Bundles
 
 | File | Entry | What it holds |
 |---|---|---|
-| `sprites.js` | `src/index.ts` | Runs anywhere (a browser, Node, a Claude Code mod): the people, the palette, the functions and the checks |
+| `sprites.js` | `src/index.ts` | Runs anywhere (a browser, Node, a Claude Code mod): the people, their scenes, the palette, the functions and the checks |
 
 The app provides nothing. The bundle has no `import`, uses no DOM and does nothing when it is loaded but build its data.
-That data is 62 KB of text (12 KB gzipped), so a page that shows a baked sheet keeps it out of its own script.
+That data is 84 KB of text (15 KB gzipped), so a page that shows a baked sheet keeps it out of its own script.
 
 ## API
 
@@ -29,7 +29,7 @@ export interface Placement {
   grid: Grid;
   at: Point;
 }
-export type Facing = "toward" | "away" | "down";
+export type Facing = "toward" | "away" | "down" | "up";
 export interface Pose {
   name: string;
   grid: Grid;
@@ -43,11 +43,13 @@ export interface Pose {
 export interface Look {
   name: string;
   slots: Readonly<Record<string, string>>;
-  head: Readonly<Record<Facing, Grid>>;
-  hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down", Placement>>>;
+  head: Readonly<Record<Exclude<Facing, "up">, Grid> & Partial<Record<"up", Grid>>>;
+  hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down" | "up", Placement>>>;
   skirt?: Placement;
   carries?: Placement;
   work?: readonly Pose[];
+  scenes?: Repertoire; // since 1.1.0
+  scenePoses?: readonly Pose[]; // since 1.1.0
   hand?: Readonly<Record<string, Grid>>;
 }
 
@@ -74,6 +76,18 @@ export function checkCharacter(
   frames: readonly (Pick<Pose, "name" | "low"> & { grid: Grid })[],
   palette: Palette,
 ): string[];
+
+// since 1.1.0
+export type Step = readonly [pose: string, ms: number];
+export interface Scene {
+  name: string;
+  steps: readonly Step[];
+}
+export type Repertoire = readonly Scene[];
+export type Activity = "idle" | "think" | "work" | "ask" | "wait" | "done" | "fail" | "sleep";
+export function characterOf(type: string): Look;
+export function repertoireOf(look: Pick<Look, "scenes">): Repertoire;
+export function sceneFrames(look: Look, anchor: Point, options?: { empty?: boolean }): Frame[];
 ```
 
 - `characterFrames(POSES, look, STANDS_AT)` is every picture of one character. It lays the skirt, the head, the hat and
@@ -81,6 +95,11 @@ export function checkCharacter(
   look has no colour for a slot or no drawing for a thing that a pose names. With `empty`, the hands hold nothing.
 - `posesOf` gives the poses in the same order as `characterFrames` gives the frames: the shared ones, then the look's
   own at work.
+- `characterOf` gives the look for an agent's type: its own where `CAST` has it, the researcher for `Explore`, and the
+  helper for anything else.
+- `repertoireOf` gives a character's scenes: `gesture`, those of its trade, then `think`, `ask` and `cheer`.
+- `sceneFrames` gives the pictures of those scenes, except the gesture's, which are at the end of `characterFrames`. So
+  the frames of 1.0.0 are the same call as before, and a second sheet can hold the rest.
 - `stack` lays grids over each other, the later ones on top. A `.` covers nothing, and what falls outside is cut off.
 - The checks return a line for each problem, and an empty list when the art is right.
 
@@ -92,15 +111,16 @@ or `.` where nothing is drawn.
 A **frame** is a finished grid with a name and an anchor:
 
 - The name is `<look>/<pose>`, such as `brief-builder/toward1`.
-- Every frame of a character is 32x32. The anchor, `STANDS_AT`, is the pixel that stands on the floor point: 16,29.
-- Everybody looks to the right. For the left, mirror the picture. The anchor is then 15,29.
+- A frame is 32x32. The anchor, `STANDS_AT`, is the pixel that stands on the floor point: 16,29. The pictures with the
+  researcher's whiteboard are 44 wide, with the extra columns on the right and the same anchor.
+- Everybody looks to the right. For the left, mirror the picture. The anchor is then 15,29, and 27,29 in a wide one.
 - Standing, a figure is 26 to 30 pixels tall with its hat, and its lowest solid row is always 29. The rows under it
   hold the rest of the shadow, in the see-through colour `x`.
 
 ## Poses
 
 A **pose** is the shared body, without a head, in one position. `head` says where the head goes, and `facing` which head
-and hat it gets. A `low` pose sits or sleeps.
+and hat it gets. A `low` pose sits or sleeps. `POSES` has the shared ones. Those that only a scene uses are not in it.
 
 | Poses | What they show |
 |---|---|
@@ -112,6 +132,32 @@ and hat it gets. A `low` pose sits or sleeps.
 | `mug1`, `mug2` | Lifts a mug, drinks |
 | `page1`, `page2` | Reads a paper, turns its page |
 | `work1`, `work2`, `work3` | The character's own gesture at work, at the end of its frames. Three characters have a third |
+
+## Scenes
+
+A **scene** is a name and a few pictures with their times in milliseconds. Its first picture shows it alone, because that
+one stays when nothing moves. A character's scenes are its **repertoire**:
+
+| Scene | Who has it | What it shows |
+|---|---|---|
+| `gesture` | everybody | The work of the table under "Looks". It has its own rest, on `stand` |
+| `think` | everybody | A hand at the chin, then a look up |
+| `ask` | everybody | A raised hand |
+| `cheer` | everybody | Both arms up |
+| `paint` | `design-sketcher` | Paints a sky in broad strokes, at an easel |
+| `swatch` | `design-sketcher` | Holds a fan of colours against the empty canvas |
+| `draw` | `researcher` | Boxes and an arrow on a whiteboard |
+| `erase` | `researcher` | Rubs one of the boxes out |
+| `ponder` | `researcher` | Steps back from the board, the marker in the hand at the chin |
+| `tap` | `helper` | Taps on a tablet |
+| `scratch` | `helper` | Scratches its head over the tablet |
+
+- Every scene but `gesture` has three pictures at most, moves for under two seconds (`cheer` for under one) and has no
+  rest. The consumer puts one after it.
+- The feet stay on the floor row, and no scene shows a result: no tick, cross, number or letter.
+- `Activity` lists what somebody may be doing. A screen maps what it knows to it and leaves out what it can't know.
+  `think`, `ask` and `cheer` are the scenes for `think`, `ask` and `done`. The rest of a repertoire is for `work`, and
+  the pose `asleep` for `sleep`.
 
 ## Looks
 
@@ -149,6 +195,7 @@ A look is named after an agent's type. `helper` stands for an agent of any other
 | `impeccable-finish-reviewer` | A tailcoat, white gloves, a feather duster | Dusts, then runs a finger along |
 | `impeccable-manual-edit-applier` | Parted hair, a moustache, a fountain pen | Takes aim, makes one small mark |
 | `helper` | Hair that stands up a little, a grey jumper, empty hands | A hand on the chin, then bends closer |
+| `researcher` | Glasses pushed up into the hair, a ponytail, rolled sleeves, a marker | Writes on a sheet with the marker |
 
 ## The palette
 
@@ -169,13 +216,21 @@ colours that only rooms use, such as walls and floors, so that a consumer's scen
    The outline has to tell the character from the others before its colours do.
 2. Give it two or three poses at work, named `work1` to `work3`. `working.ts` has bodies for the usual gestures. A thing
    in the hand is drawn with the hand that holds it, under `hand`.
-3. Add it to `CAST`. A consumer's sheet may follow the order, so a look that moves changes files there.
-4. Run the tests. The checks name a lone pixel, a colour that isn't in the palette, and a figure off its floor row or of
+3. Give it a `gesture` in `scenes`, with a time for each picture and a rest on `stand`. The scenes of its trade go beside
+   it, and their pictures into `scenePoses`. A raised hand or a thing over the head is drawn under `holds`, which the
+   check on the height leaves out.
+4. Add it to `CAST`, at the end. A consumer's sheet may follow the order, so a look that moves changes files there.
+5. Run the tests. The checks name a lone pixel, a colour that isn't in the palette, and a figure off its floor row or of
    another height than when it stands. `frames.json` holds the sha256 of every frame's rows, joined by line breaks, and
-   its test fails with the new ones. Look at the pictures, then copy the hashes in.
-5. Give the library a new minor version and add the look to the table above.
+   `scenes.json` those of the scenes. Their tests fail with the new ones. Look at the pictures, then copy the hashes in.
+6. Give the library a new minor version and add the look to the tables above.
 
 A changed hash of a frame that is already there means that every consumer's picture changes. Say so in the changelog.
+
+To look at the pictures, `npm run sheet -w @libraries/sprites -- <folder>` writes `sprites.html` into that folder: every
+scene of every character, by day and by night, at 3 and at 6 pixels to an art pixel, with a button that pauses. It is one
+file that asks the network for nothing, and it isn't part of a vendored copy. Look at 3 pixels first, without reading the
+labels. What can't be named there is drawn again.
 
 ## Using it
 
@@ -216,5 +271,5 @@ const problems = [
 
 ## Not in the library
 
-These stay with each consumer: making a PNG or painting a canvas, the rooms and the objects in them, how long a picture
-stays, where a figure walks, and what an agent's state looks like.
+These stay with each consumer: making a PNG or painting a canvas, the rooms and the objects in them, how fast a figure walks
+and where to, which scene follows which and the rest between them, and what an agent's state looks like.

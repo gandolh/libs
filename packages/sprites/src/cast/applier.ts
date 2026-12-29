@@ -96,4 +96,14 @@ export const APPLIER: Look = {
       { grid: ["jjjj", ".jj."], at: [1, 16] },
     ]),
   },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["work2", 500],
+        ["stand", 1100],
+      ],
+    },
+  ],
 };

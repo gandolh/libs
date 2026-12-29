@@ -31,8 +31,8 @@ export interface Placement {
   at: Point;
 }
 
-/** To the lower right, to the upper right, or bent over asleep. */
-export type Facing = "toward" | "away" | "down";
+/** To the lower right, to the upper right, bent over asleep, or to the lower right with a look up. */
+export type Facing = "toward" | "away" | "down" | "up";
 
 /** The body shared by every character. Some letters are slots that a look fills with its own colours. */
 export interface Pose {
@@ -61,15 +61,42 @@ export interface Look {
    * a waist like the trim.
    */
   slots: Readonly<Record<string, string>>;
-  head: Readonly<Record<Facing, Grid>>;
-  /** A hat or hair, and what goes round the neck. Without a `down`, the sleeping head wears the one of `toward`. */
-  hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down", Placement>>>;
+  /** Without an `up`, the head that looks up is the one of `toward`. */
+  head: Readonly<Record<Exclude<Facing, "up">, Grid> & Partial<Record<"up", Grid>>>;
+  /** A hat or hair, and what goes round the neck. Without a `down` or an `up`, the head wears the one of `toward`. */
+  hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down" | "up", Placement>>>;
   /** Hangs over the legs while the character stands: a robe, an apron. */
   skirt?: Placement;
   /** The thing in the hand, from the hand's left pixel. Seen from behind, it is turned round. */
   carries?: Placement;
-  /** What it does at work, after the poses that everybody has. */
+  /** The pictures of its gesture at work, after the poses that everybody has. */
   work?: readonly Pose[];
-  /** The drawings of the thing at work, by the `item` that a pose names. */
+  /** Its gesture and the scenes of its trade. `repertoireOf` adds the three that everybody has. */
+  scenes?: Repertoire;
+  /** The pictures of the scenes of its trade. */
+  scenePoses?: readonly Pose[];
+  /** The drawings of the thing at work and in a scene, by the `item` that a pose names. */
   hand?: Readonly<Record<string, Grid>>;
 }
+
+/** A picture, by the name of its pose, and how many milliseconds it stays. */
+export type Step = readonly [pose: string, ms: number];
+
+/**
+ * A few pictures that show one thing being done. The first one shows it alone, because that one stays when nothing
+ * moves. Its frames are `<look>/<pose>`: `sceneFrames` gives them, and `characterFrames` those of a gesture.
+ */
+export interface Scene {
+  name: string;
+  steps: readonly Step[];
+}
+
+/** One character's scenes. The names are `gesture`, those of its trade, then `think`, `ask` and `cheer`. */
+export type Repertoire = readonly Scene[];
+
+/**
+ * What somebody may be doing, for every screen that shows it. A screen maps what it knows to these, and leaves out what
+ * it can't know: nobody is shown asking or done on a guess. `think`, `ask` and `cheer` are the scenes for `think`, `ask`
+ * and `done`, the others of a repertoire are for `work`, and the pose `asleep` is for `sleep`.
+ */
+export type Activity = "idle" | "think" | "work" | "ask" | "wait" | "done" | "fail" | "sleep";

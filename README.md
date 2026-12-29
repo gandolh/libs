@@ -12,7 +12,7 @@ export const { setTheme, useTheme } = createThemeStore({ app: "lantern" });
 | Library | Version | What it does | Its README |
 |---|---|---|---|
 | `push` | 1.1.1 | Web Push: can this browser take it, turning it on and off, and the sender on the server | [packages/push](packages/push/README.md) |
-| `sprites` | 1.0.0 | Pixel people as text grids: the poses, the characters, a day and night palette, and checks on the art | [packages/sprites](packages/sprites/README.md) |
+| `sprites` | 1.1.0 | Pixel people as text grids: the poses, the characters and their scenes, a day and night palette, and checks on the art | [packages/sprites](packages/sprites/README.md) |
 | `theme` | 1.2.0 | Light, Dark or System, with React hooks and a Vite plugin that sets it before the first paint | [packages/theme](packages/theme/README.md) |
 | `ward` | 1.5.0 | Accounts, sessions, lockout and Sign in with Ward, for a Fastify server and a React page | [ward.md](ward.md) |
 

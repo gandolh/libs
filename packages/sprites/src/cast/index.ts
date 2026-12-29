@@ -11,6 +11,7 @@ import { HELPER } from "./helper.js";
 import { JUDGE } from "./judge.js";
 import { OWNER_STEPS } from "./owner-steps.js";
 import { PRODUCER } from "./producer.js";
+import { RESEARCHER } from "./researcher.js";
 import { REVIEWER } from "./reviewer.js";
 import { SICKO } from "./sicko.js";
 import { SKETCHER } from "./sketcher.js";
@@ -32,4 +33,5 @@ export const CAST: readonly Look[] = [
   REVIEWER,
   APPLIER,
   HELPER,
+  RESEARCHER,
 ];

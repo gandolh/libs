@@ -118,4 +118,16 @@ export const PRODUCER: Look = {
     },
   ],
   hand: { up: BRUSH_UP, down: BRUSH_DOWN },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 340],
+        ["work2", 340],
+        ["work1", 340],
+        ["work2", 340],
+        ["stand", 1000],
+      ],
+    },
+  ],
 };

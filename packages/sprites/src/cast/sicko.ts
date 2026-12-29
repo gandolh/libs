@@ -122,4 +122,18 @@ export const SICKO: Look = {
       { grid: CRUMBS, at: [6, 10] },
     ]),
   },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 190],
+        ["work2", 190],
+        ["work1", 190],
+        ["work2", 190],
+        ["work1", 190],
+        ["work2", 190],
+        ["stand", 1100],
+      ],
+    },
+  ],
 };

@@ -108,4 +108,14 @@ export const JUDGE: Look = {
     { name: "work2", grid: HAND_ON_CHIN, facing: "toward", head: [9, 4], carries: [10, 20] },
   ],
   hand: { up: CARD_UP },
+  scenes: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1100],
+        ["stand", 1100],
+        ["work2", 700],
+      ],
+    },
+  ],
 };
