@@ -1,7 +1,7 @@
 # libraries
 
-Three small libraries shared by a family of personal web apps: push notifications, the light and dark theme, and sign-in.
-An app doesn't install them. It gets a compiled copy in its own repository.
+Four small libraries shared by a family of personal web apps: push notifications, pixel people, the light and dark
+theme, and sign-in. An app doesn't install them. It gets a compiled copy in its own repository.
 
 ```ts
 import { createThemeStore } from "../vendor/theme/theme.js";
@@ -12,6 +12,7 @@ export const { setTheme, useTheme } = createThemeStore({ app: "lantern" });
 | Library | Version | What it does | Its README |
 |---|---|---|---|
 | `push` | 1.1.1 | Web Push: can this browser take it, turning it on and off, and the sender on the server | [packages/push](packages/push/README.md) |
+| `sprites` | 1.0.0 | Pixel people as text grids: the poses, the characters, a day and night palette, and checks on the art | [packages/sprites](packages/sprites/README.md) |
 | `theme` | 1.2.0 | Light, Dark or System, with React hooks and a Vite plugin that sets it before the first paint | [packages/theme](packages/theme/README.md) |
 | `ward` | 1.5.0 | Accounts, sessions, lockout and Sign in with Ward, for a Fastify server and a React page | [ward.md](ward.md) |
 
@@ -64,8 +65,8 @@ npm run check                            # types, lint, format, conventions, tes
 ## Docs
 
 - [docs/vendoring.md](docs/vendoring.md): giving an app a library, upgrading it, adding a new one
-- [packages/push/README.md](packages/push/README.md) and [packages/theme/README.md](packages/theme/README.md): what each
-  library promises
+- [packages/push/README.md](packages/push/README.md), [packages/sprites/README.md](packages/sprites/README.md) and
+  [packages/theme/README.md](packages/theme/README.md): what each library promises
 - [ward.md](ward.md): Ward's copy, and how to refresh it
 
 ## License
