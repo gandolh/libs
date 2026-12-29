@@ -50,3 +50,8 @@ from the my-personal-skills checkout, and write the outcome, the log entry and t
 - The tests copy `test/fixtures/packages/example/` into the system's temporary folder and build it there, so two test
   files never share a `dist/`. The fixture stubs React's types through `paths` in its `tsconfig.json`.
 - The build transpiles `.ts` only, as Ward's does; a library with `.tsx` sources needs the transform extended first.
+- ESLint's allowances for scripts (`console`, `process.env`, Node's globals) cover the root `scripts/` only, by the
+  `scripts` option of the house-style config. `packages/sprites/scripts/sheet.mjs` lives without them: its page code is
+  in an `.html` template and it writes with `process.stdout.write`.
+- In `sprites`, a raised arm or a held thing goes into a pose's `holds` or `hand`, never into the body grid:
+  `checkCharacter` counts the body grid in the height.
