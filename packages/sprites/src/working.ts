@@ -37,6 +37,15 @@ export const FAR_LIFTS: Placement = {
   at: [18, 12],
 };
 
+export const NEAR_LIFTS: Placement = {
+  grid: ["KAAK......", "KBAAK.....", ".KBAAK....", "..K000K44.", "..K5444444", "...K554444", "....KKKK4."],
+  at: [4, 12],
+};
+export const FAR_HANGS: Placement = {
+  grid: ["444K.", "4445K", "K005K", "KKABK", "KKABK", "KK99K", "..KK."],
+  at: [18, 15],
+};
+
 const NEAR_AT_EYE: Placement = {
   grid: [".....KAAK", "...KAABK.", ".440BBK..", "K445KK...", "K55K.....", ".KK......"],
   at: [9, 14],

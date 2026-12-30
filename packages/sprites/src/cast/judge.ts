@@ -1,7 +1,8 @@
+import { stack } from "../compose.js";
 import { headOf } from "../heads.js";
 import { HAND_ON_CHIN } from "../looking.js";
-import type { Look } from "../types.js";
-import { LIFTS } from "../working.js";
+import type { Grid, Look } from "../types.js";
+import { FAR_HANGS, HOLDS, LIFTS, NEAR_LIFTS, bodyWith } from "../working.js";
 
 const HAT_TOWARD = `
 ...KKKKKKKKK...
@@ -93,6 +94,58 @@ const SKIRT = `
   .trim()
   .split("\n");
 
+const FRAME = `
+KKKKKKKKK
+KnnnnnnnK
+KniiiiimK
+KniiCiimK
+KniLiiimK
+KnLLLiLmK
+KnLLLLLmK
+KmmmmmmmK
+KKKKKKKKK
+`
+  .trim()
+  .split("\n");
+
+const OTHER_FRAME = `
+KKKKKKKKK
+KnnnnnnnK
+KnCCCCCmK
+KnCRRCCmK
+KnCRRCCmK
+KnCCCiCmK
+KnCCiiimK
+KmmmmmmmK
+KKKKKKKKK
+`
+  .trim()
+  .split("\n");
+
+const FRAME_BACK = `
+KKKKKKKKK
+KmmmmmmmK
+KmddtddmK
+KmdtTtdmK
+KmdddddmK
+KmdddddmK
+KmdddddmK
+KmmmmmmmK
+KKKKKKKKK
+`
+  .trim()
+  .split("\n");
+
+const LEFT_UP = bodyWith(NEAR_LIFTS, FAR_HANGS);
+const HAND: Grid = ["999", "999"];
+const inHands = (left: Grid, right: Grid) =>
+  stack(20, 13, [
+    { grid: left, at: [0, 0] },
+    { grid: right, at: [10, 0] },
+    { grid: HAND, at: [0, 6] },
+    { grid: HAND, at: [16, 6] },
+  ]);
+
 export const JUDGE: Look = {
   name: "design-judge",
   slots: { 1: "k", 2: "K", 3: "K", 4: "k", 5: "K", 6: "k", 7: "K", 8: "K", 9: "b", D: "k" },
@@ -107,7 +160,29 @@ export const JUDGE: Look = {
     { name: "work1", grid: LIFTS, facing: "toward", head: [9, 4], hand: { item: "up", at: [20, 0] } },
     { name: "work2", grid: HAND_ON_CHIN, facing: "toward", head: [9, 4], carries: [10, 20] },
   ],
-  hand: { up: CARD_UP },
+  scenePoses: [
+    { name: "weigh1", grid: LEFT_UP, facing: "toward", head: [9, 4], hand: { item: "leftUp", at: [0, 0] } },
+    { name: "weigh2", grid: LIFTS, facing: "toward", head: [10, 4], hand: { item: "rightUp", at: [0, 0] } },
+    { name: "turn1", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "oneTurned", at: [6, 15] } },
+    { name: "turn2", grid: HOLDS, facing: "toward", head: [9, 4], hand: { item: "turned", at: [6, 16] } },
+  ],
+  hand: {
+    leftUp: stack(32, 32, [
+      { grid: FRAME, at: [0, 4] },
+      { grid: ["9999", "9999"], at: [3, 11] },
+      { grid: OTHER_FRAME, at: [22, 17] },
+      { grid: ["999", "999"], at: [21, 19] },
+    ]),
+    rightUp: stack(32, 32, [
+      { grid: FRAME, at: [1, 17] },
+      { grid: ["999", "999"], at: [8, 19] },
+      { grid: OTHER_FRAME, at: [23, 4] },
+      { grid: ["9999", "9999"], at: [25, 11] },
+    ]),
+    oneTurned: inHands(FRAME, FRAME_BACK),
+    turned: inHands(FRAME_BACK, FRAME_BACK),
+    up: CARD_UP,
+  },
   scenes: [
     {
       name: "gesture",
@@ -115,6 +190,20 @@ export const JUDGE: Look = {
         ["work1", 1100],
         ["stand", 1100],
         ["work2", 700],
+      ],
+    },
+    {
+      name: "weigh",
+      steps: [
+        ["weigh1", 850],
+        ["weigh2", 850],
+      ],
+    },
+    {
+      name: "turn",
+      steps: [
+        ["turn1", 600],
+        ["turn2", 900],
       ],
     },
   ],
