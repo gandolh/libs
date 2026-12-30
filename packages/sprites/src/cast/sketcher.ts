@@ -205,42 +205,34 @@ const PAINTS_FURTHER = `
   .trim()
   .split("\n");
 
-const SWATCH = `
-.......KKK......
-......KRRRKK....
-......KRRRHHK...
-......KRRHHHjK..
-......KRRHHjjjK.
-......KRRHjjjjK.
-.......KKjjjjLLK
-......K99KLLLLLK
-.....K9999KLLLLK
-.....K999KKKKKK.
-.....KAABK......
-.44KK000K.......
-4444445K........
-124455K.........
-.2KKKK..........
+const PALETTE_IN_HAND = `
+....KKKKKKKK...
+..KKhhhhhhhhKK.
+.KhRRhhjjhhhhhK
+KhRRRhhjjjhllhK
+KhhRRhhhjhhlllK
+KhhhhhhhhhhhllK
+KhmmhhhKKhhhhK.
+KhmmmhK99KhhK..
+.KhmhhhKKhhK...
+..KKhhhhhhhK...
+....KKKKKKK....
 `
   .trim()
   .split("\n");
 
-const SWATCH_NARROWER = `
-.........K.....
-........KRKK...
-........KRRHK..
-........KRHHjK.
-.......KRRHjjjK
-.......KRHjjLLK
-.......KKjjLLLK
-......K99KLKKK.
-.....K9999K....
-.....K999K.....
-.....KAABK.....
-.44KK000K......
-4444445K.......
-124455K........
-.2KKKK.........
+const BRUSH_IN_HAND = `
+...........KK
+..........KnK
+.........KnK.
+........KnK..
+.....KK99K...
+....K9999K...
+...KTK999K...
+..KTTKKKK....
+.KjjK........
+.KjK.........
+..K..........
 `
   .trim()
   .split("\n");
@@ -248,6 +240,7 @@ const SWATCH_NARROWER = `
 const easelWith = (picture: Placement): Grid => stack(12, 29, [{ grid: EASEL, at: [0, 0] }, picture]);
 
 const AT_THE_EASEL = stack(32, 32, [{ grid: bodyWith(NEAR_HANGS), at: [-3, 0] }]);
+const HOLDS_AT_THE_EASEL = stack(32, 32, [{ grid: HOLDS, at: [-3, 0] }]);
 
 export const SKETCHER: Look = {
   name: "design-sketcher",
@@ -289,23 +282,26 @@ export const SKETCHER: Look = {
     },
     {
       name: "swatch1",
-      grid: AT_THE_EASEL,
+      grid: HOLDS_AT_THE_EASEL,
       facing: "toward",
-      head: [6, 4],
-      hand: { item: "easel", at: [20, 0] },
-      holds: { grid: SWATCH, at: [15, 5] },
+      head: [6, 5],
+      hand: { item: "colours", at: [0, 0] },
+      holds: { grid: BRUSH_IN_HAND, at: [9, 12] },
     },
     {
       name: "swatch2",
-      grid: AT_THE_EASEL,
+      grid: HOLDS_AT_THE_EASEL,
       facing: "toward",
-      head: [5, 4],
-      hand: { item: "easel", at: [20, 0] },
-      holds: { grid: SWATCH_NARROWER, at: [15, 5] },
+      head: [6, 5],
+      hand: { item: "colours", at: [0, 0] },
+      holds: { grid: BRUSH_IN_HAND.map((row) => row.replaceAll("j", "R")), at: [4, 12] },
     },
   ],
   hand: {
-    easel: EASEL,
+    colours: stack(32, 29, [
+      { grid: EASEL, at: [20, 0] },
+      { grid: PALETTE_IN_HAND, at: [1, 16] },
+    ]),
     painted: easelWith({ grid: LANDSCAPE, at: [3, 3] }),
     begun: easelWith({ grid: SKY_BEGUN, at: [3, 3] }),
     pad: PAD,
