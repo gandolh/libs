@@ -28,11 +28,11 @@ const FAR_HOLDS: Placement = {
   grid: ["..444K.", "..4445K", "..K005K", "KKKAABK", "KAAABK.", "KBBBK..", ".KKK..."],
   at: [17, 15],
 };
-const FAR_REACHES: Placement = {
+export const FAR_REACHES: Placement = {
   grid: ["444KKKK...", "4440AAAKK.", "455BBAAAAK", "2KKKKKBBBK", ".....KKKKK"],
   at: [19, 15],
 };
-const FAR_LIFTS: Placement = {
+export const FAR_LIFTS: Placement = {
   grid: ["......KAAK", ".....KAABK", "....KAABK.", ".44K000K..", "2444445K..", "124455K...", ".2KKKK...."],
   at: [18, 12],
 };
@@ -53,6 +53,10 @@ const LEGS_AT = 22;
 export function bodyWith(...arms: readonly Placement[]): Grid {
   const legs = STAND.slice(LEGS_AT);
   return stack(32, 32, [{ grid: TRUNK, at: [0, 14] }, { grid: legs, at: [0, LEGS_AT] }, ...arms]);
+}
+
+export function moved(body: Grid, by: number): Grid {
+  return stack(32, 32, [{ grid: body, at: [by, 0] }]);
 }
 
 export const HOLDS = bodyWith(NEAR_HOLDS, FAR_HOLDS);

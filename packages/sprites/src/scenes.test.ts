@@ -39,7 +39,7 @@ describe("a repertoire", () => {
     expect(scenesOf("design-sketcher")).toEqual(["gesture", "paint", "swatch", "think", "ask", "cheer"]);
     expect(scenesOf("researcher")).toEqual(["gesture", "draw", "erase", "ponder", "think", "ask", "cheer"]);
     expect(scenesOf("anybody")).toEqual(["gesture", "tap", "scratch", "think", "ask", "cheer"]);
-    expect(scenesOf("brief-builder")).toEqual(["gesture", "think", "ask", "cheer"]);
+    expect(scenesOf("brief-builder")).toEqual(["gesture", "measure", "nod", "think", "ask", "cheer"]);
   });
 });
 

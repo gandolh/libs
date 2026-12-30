@@ -1,6 +1,8 @@
 import { HAMMERING } from "./body.js";
+import { stack } from "./compose.js";
 import { headOf } from "./heads.js";
 import type { Look } from "./types.js";
+import { HOLDS, LIFTS, REACHES } from "./working.js";
 
 const HAT_TOWARD = `
 .....KKKKK.....
@@ -54,6 +56,63 @@ KKKnKKKKK
   .trim()
   .split("\n");
 
+const RULE = `
+.KKKKK
+.KHHHK
+.KHHKK
+.KHHHK
+.KHKKK
+.KHHHK
+.KHHKK
+.KHHHK
+KKttKK
+KHHHK.
+KHHKK.
+KHHHK.
+KHKKK.
+KHHHK.
+KHHKK.
+KHHHK.
+KKttKK
+.KHHHK
+.KHHKK
+.KHHHK
+.KHKKK
+.KHHHK
+.KKKKK
+`
+  .trim()
+  .split("\n");
+
+const ON_THE_RULE = `
+.KKK.
+K999K
+K9999
+K999K
+.KKK.
+`
+  .trim()
+  .split("\n");
+
+const PLAN = `
+.KKKKKKKKKK....
+KCCCCCCCCCKK...
+KCCCCCCCCCKTK..
+KCCiiiiiCCKKKK.
+KCCiiiiiCCCCCK.
+KCCiiiiiCCCCCK.
+KCCCCCCCCCCCCK.
+99CttttttttCC99
+99CCCCCCCCCCC99
+KCCtttttttCCCK.
+KCCCCCCCCCCCCK.
+KCCttttttttCCK.
+KCCCCCCCCCCCCK.
+.KKKKKKKKKKKK..
+`
+  .trim()
+  .split("\n");
+
 /** A hard hat, a work vest with grey bands and a hammer. */
 export const BUILDER: Look = {
   name: "brief-builder",
@@ -65,7 +124,25 @@ export const BUILDER: Look = {
     down: { grid: HAT_TOWARD, at: [0, -1] },
   },
   work: HAMMERING,
-  hand: { raised: HAMMER_RAISED, struck: HAMMER_STRUCK },
+  scenePoses: [
+    { name: "measure1", grid: REACHES, facing: "toward", head: [9, 4], hand: { item: "low", at: [23, 6] } },
+    { name: "measure2", grid: LIFTS, facing: "toward", head: [10, 4], hand: { item: "high", at: [23, 6] } },
+    { name: "nod1", grid: HOLDS, facing: "toward", head: [9, 4], hand: { item: "sheet", at: [7, 14] } },
+    { name: "nod2", grid: HOLDS, facing: "toward", head: [10, 5], hand: { item: "sheet", at: [7, 14] } },
+  ],
+  hand: {
+    low: stack(8, 23, [
+      { grid: RULE, at: [2, 0] },
+      { grid: ON_THE_RULE, at: [0, 9] },
+    ]),
+    high: stack(8, 23, [
+      { grid: RULE, at: [2, 0] },
+      { grid: ON_THE_RULE, at: [0, 4] },
+    ]),
+    sheet: PLAN,
+    raised: HAMMER_RAISED,
+    struck: HAMMER_STRUCK,
+  },
   scenes: [
     {
       name: "gesture",
@@ -75,6 +152,23 @@ export const BUILDER: Look = {
         ["work1", 320],
         ["work2", 180],
         ["stand", 800],
+      ],
+    },
+    {
+      name: "measure",
+      steps: [
+        ["measure1", 900],
+        ["measure2", 800],
+      ],
+    },
+    {
+      name: "nod",
+      steps: [
+        ["nod1", 700],
+        ["nod2", 250],
+        ["nod1", 250],
+        ["nod2", 250],
+        ["nod1", 400],
       ],
     },
   ],
