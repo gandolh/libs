@@ -1,6 +1,6 @@
 # sprites
 
-Pixel people for the estate's screens: a shared body in 15 poses, 16 characters laid over it, the small scenes that each
+Pixel people for the estate's screens: a shared body in 15 poses, 18 characters laid over it, the small scenes that each
 of them plays, one palette by day and by night, the functions that make a frame of them, and the checks on the art. The
 library ships grids of text and no image, and it imports nothing. The consumer brings the way to the screen.
 
@@ -11,7 +11,7 @@ library ships grids of text and no image, and it imports nothing. The consumer b
 | `sprites.js` | `src/index.ts` | Runs anywhere (a browser, Node, a Claude Code mod): the people, their scenes, the palette, the functions and the checks |
 
 The app provides nothing. The bundle has no `import`, uses no DOM and does nothing when it is loaded but build its data.
-That data is 84 KB of text (15 KB gzipped), so a page that shows a baked sheet keeps it out of its own script.
+That data is 125 KB of text (22 KB gzipped), so a page that shows a baked sheet keeps it out of its own script.
 
 ## API
 
@@ -144,17 +144,51 @@ one stays when nothing moves. A character's scenes are its **repertoire**:
 | `think` | everybody | A hand at the chin, then a look up |
 | `ask` | everybody | A raised hand |
 | `cheer` | everybody | Both arms up |
+| `measure` | `brief-builder` | Moves a hand along a folding rule that stands on the floor |
+| `nod` | `brief-builder` | Reads a sheet and nods |
+| `talk` | `controller` | A hand at the headset, talking |
+| `watch` | `controller` | Looks at a pocket watch, then up from it |
+| `compare` | `brief-auditor` | Looks from the clipboard to the object, the pencil pointing at it |
+| `drum` | `brief-auditor` | Taps the pencil on the clipboard and looks up |
+| `count` | `owner-steps` | Counts on its fingers, the long list in the other hand |
+| `roll` | `owner-steps` | Rolls the list up |
+| `focus` | `screen-capturer` | Bends to the viewfinder of a camera on a tripod, then looks over it |
+| `lens` | `screen-capturer` | Turns the lens of that camera |
+| `match` | `design-director` | Holds two swatch cards side by side, then one against the other |
+| `appraise` | `design-director` | Steps back from the two cards, a hand at the chin |
 | `paint` | `design-sketcher` | Paints a sky in broad strokes, at an easel |
-| `swatch` | `design-sketcher` | Holds a fan of colours against the empty canvas |
+| `swatch` | `design-sketcher` | Beside the easel, picks a colour from a palette in the hand |
+| `weigh` | `design-judge` | Lifts one small frame, then the other |
+| `turn` | `design-judge` | Turns both frames face down |
+| `photos` | `design-critic` | Holds two photographs side by side |
+| `note` | `design-critic` | Writes in a notebook |
+| `blow` | `comment-sicko` | Blows the crumbs off its hand |
+| `sweep` | `comment-sicko` | Sweeps them into a dustpan |
+| `mix` | `impeccable-asset-producer` | Mixes a colour on the palette |
+| `cut` | `impeccable-asset-producer` | Cuts a leaf out of green paper and holds it up |
+| `tape` | `impeccable-documenter` | Pulls a tape measure out, then writes in the book |
+| `blot` | `impeccable-documenter` | Rocks a blotter over the page |
+| `inspect` | `impeccable-finish-reviewer` | Holds a gloved finger up to the light, then rubs the dust off |
+| `straighten` | `impeccable-finish-reviewer` | Nudges the object straight with a finger, then leans back to look |
+| `dip` | `impeccable-manual-edit-applier` | Dips the pen in an ink bottle |
+| `dry` | `impeccable-manual-edit-applier` | Blots the mark, then blows on it |
+| `tap` | `helper` | Taps on a tablet |
+| `scratch` | `helper` | Scratches its head over the tablet |
 | `draw` | `researcher` | Boxes and an arrow on a whiteboard |
 | `erase` | `researcher` | Rubs one of the boxes out |
 | `ponder` | `researcher` | Steps back from the board, the marker in the hand at the chin |
-| `tap` | `helper` | Taps on a tablet |
-| `scratch` | `helper` | Scratches its head over the tablet |
+| `proof` | `brief-writer` | Pulls the sheet out of the typewriter and reads it |
+| `crumple` | `brief-writer` | Crumples a sheet, with another one on the floor |
+| `trace` | `code-finder` | Follows a string along the floor and winds it in |
+| `flag` | `code-finder` | Plants a small flag |
 
 - Every scene but `gesture` has three pictures at most, moves for under two seconds (`cheer` for under one) and has no
   rest. The consumer puts one after it.
+- Every character has two scenes of its trade or more. A scene's name belongs to one character, and its pictures are the
+  name with a number: `measure1`, `measure2`.
 - The feet stay on the floor row, and no scene shows a result: no tick, cross, number or letter.
+- A thing that stands on the floor, such as the easel or the tripod, is in the character's picture, to its right. The
+  figure is then up to five pixels left of the floor point.
 - `Activity` lists what somebody may be doing. A screen maps what it knows to it and leaves out what it can't know.
   `think`, `ask` and `cheer` are the scenes for `think`, `ask` and `done`. The rest of a repertoire is for `work`, and
   the pose `asleep` for `sleep`.
@@ -196,6 +230,8 @@ A look is named after an agent's type. `helper` stands for an agent of any other
 | `impeccable-manual-edit-applier` | Parted hair, a moustache, a fountain pen | Takes aim, makes one small mark |
 | `helper` | Hair that stands up a little, a grey jumper, empty hands | A hand on the chin, then bends closer |
 | `researcher` | Glasses pushed up into the hair, a ponytail, rolled sleeves, a marker | Writes on a sheet with the marker |
+| `brief-writer` | Hair combed up in front, a pencil behind the ear, a waistcoat, a small typewriter | Types, the typewriter on a stand |
+| `code-finder` | A head lamp, a coat with the collar up, a torch | Sweeps the torch |
 
 ## The palette
 
@@ -216,9 +252,9 @@ colours that only rooms use, such as walls and floors, so that a consumer's scen
    The outline has to tell the character from the others before its colours do.
 2. Give it two or three poses at work, named `work1` to `work3`. `working.ts` has bodies for the usual gestures. A thing
    in the hand is drawn with the hand that holds it, under `hand`.
-3. Give it a `gesture` in `scenes`, with a time for each picture and a rest on `stand`. The scenes of its trade go beside
-   it, and their pictures into `scenePoses`. A raised hand or a thing over the head is drawn under `holds`, which the
-   check on the height leaves out.
+3. Give it a `gesture` in `scenes`, with a time for each picture and a rest on `stand`. The scenes of its trade, two at
+   least, go beside it, and their pictures into `scenePoses`. A raised hand or a thing over the head is drawn under
+   `holds`, which the check on the height leaves out.
 4. Add it to `CAST`, at the end. A consumer's sheet may follow the order, so a look that moves changes files there.
 5. Run the tests. The checks name a lone pixel, a colour that isn't in the palette, and a figure off its floor row or of
    another height than when it stands. `frames.json` holds the sha256 of every frame's rows, joined by line breaks, and

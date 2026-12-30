@@ -1,5 +1,34 @@
 # sprites changelog
 
+## 1.2.0 (2026-12-30)
+
+Every character now has scenes of its trade, and two characters are new. No app changes its code. The 275 pictures that
+`characterFrames` gave in 1.1.0 are the same. Of the scenes' pictures two changed, those of `swatch`.
+
+- **`brief-writer` and `code-finder` are new,** with the 15 pictures everybody has, a gesture and two scenes each. They
+  stand at the end of `CAST`, so a sheet made from `CAST` gets two more rows. `characterOf` gives them for their names,
+  which got the helper before.
+- **Twenty-six scenes for the thirteen characters that had none,** two each:
+  - `brief-builder`: `measure`, `nod`
+  - `controller`: `talk`, `watch`
+  - `brief-auditor`: `compare`, `drum`
+  - `owner-steps`: `count`, `roll`
+  - `screen-capturer`: `focus`, `lens`
+  - `design-director`: `match`, `appraise`
+  - `design-judge`: `weigh`, `turn`
+  - `design-critic`: `photos`, `note`
+  - `comment-sicko`: `blow`, `sweep`
+  - `impeccable-asset-producer`: `mix`, `cut`
+  - `impeccable-documenter`: `tape`, `blot`
+  - `impeccable-finish-reviewer`: `inspect`, `straighten`
+  - `impeccable-manual-edit-applier`: `dip`, `dry`
+- **Four for the two new ones:** `proof` and `crumple`, `trace` and `flag`.
+- **The sketcher's `swatch` is drawn again:** a palette in the hand, beside the easel, where a fan of colours was held
+  against the canvas. Its name, the names of its pictures and its times are the same.
+
+`sceneFrames` gives 185 pictures for the whole cast, 110 before. All the new ones are 32 pixels wide. The palette still
+has 32 colours. The bundle grew from 84 KB to 125 (22 KB gzipped), all of it grids.
+
 ## 1.1.0 (2026-12-29)
 
 Scenes: what a character does, as a few pictures with their times. No app changes its code, and none of the 258 pictures

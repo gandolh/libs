@@ -1,6 +1,6 @@
 {
   "name": "@libraries/sprites",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Pixel people as text grids: a shared body with its poses, the looks laid over it, the scenes each of them plays, the palette by day and by night, the functions that make a frame of them, and the checks on the art.",
   "private": true,
   "type": "module",
