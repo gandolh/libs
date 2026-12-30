@@ -7,6 +7,7 @@ import { CONTROLLER } from "./controller.js";
 import { CRITIC } from "./critic.js";
 import { DIRECTOR } from "./director.js";
 import { DOCUMENTER } from "./documenter.js";
+import { FINDER } from "./finder.js";
 import { HELPER } from "./helper.js";
 import { JUDGE } from "./judge.js";
 import { OWNER_STEPS } from "./owner-steps.js";
@@ -15,6 +16,7 @@ import { RESEARCHER } from "./researcher.js";
 import { REVIEWER } from "./reviewer.js";
 import { SICKO } from "./sicko.js";
 import { SKETCHER } from "./sketcher.js";
+import { WRITER } from "./writer.js";
 
 /** Every character, in an order that a consumer's sheet may follow. The helper stands for an agent of any other type. */
 export const CAST: readonly Look[] = [
@@ -34,4 +36,6 @@ export const CAST: readonly Look[] = [
   APPLIER,
   HELPER,
   RESEARCHER,
+  WRITER,
+  FINDER,
 ];

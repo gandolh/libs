@@ -25,6 +25,8 @@ describe("characterOf", () => {
   it.each([
     ["design-critic", "design-critic"],
     ["researcher", "researcher"],
+    ["brief-writer", "brief-writer"],
+    ["code-finder", "code-finder"],
     ["Explore", "researcher"],
     ["general-purpose", "helper"],
     ["constructor", "helper"],
@@ -40,6 +42,8 @@ describe("a repertoire", () => {
     expect(scenesOf("researcher")).toEqual(["gesture", "draw", "erase", "ponder", "think", "ask", "cheer"]);
     expect(scenesOf("anybody")).toEqual(["gesture", "tap", "scratch", "think", "ask", "cheer"]);
     expect(scenesOf("brief-builder")).toEqual(["gesture", "measure", "nod", "think", "ask", "cheer"]);
+    expect(scenesOf("brief-writer")).toEqual(["gesture", "proof", "crumple", "think", "ask", "cheer"]);
+    expect(scenesOf("code-finder")).toEqual(["gesture", "trace", "flag", "think", "ask", "cheer"]);
   });
 });
 
@@ -48,11 +52,14 @@ describe.each(CAST.map((look) => [look.name, look] as const))("%s", (character, 
   const frames = sceneFrames(look, STANDS_AT);
   const own = characterFrames(POSES, look, STANDS_AT);
 
-  it("has a gesture of two or three pictures, and thinks, asks and cheers", () => {
+  it("has a gesture of two or three pictures, two scenes of its trade or more, and thinks, asks and cheers", () => {
     const gesture = repertoire.find(({ name }) => name === "gesture");
     const pictures = new Set(gesture?.steps.map(([pose]) => pose).filter((pose) => pose !== "stand"));
     expect([...pictures].toSorted()).toEqual(look.work?.map(({ name }) => name));
-    expect(repertoire.map(({ name }) => name)).toEqual(expect.arrayContaining(["think", "ask", "cheer"]));
+    const names = repertoire.map(({ name }) => name);
+    expect(names).toEqual(expect.arrayContaining(["think", "ask", "cheer"]));
+    const shared = ["gesture", "think", "ask", "cheer"];
+    expect(new Set(names.filter((name) => !shared.includes(name))).size).toBeGreaterThanOrEqual(2);
   });
 
   it("has a picture for every step, and a step for every picture of a scene", () => {
